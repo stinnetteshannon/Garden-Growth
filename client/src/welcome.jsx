@@ -11,6 +11,10 @@ function Welcome() {
              <button onClick={() => navigate("/registration")}>
               Create Your Profile!
              </button>
+
+             <button onClick={() => navigate("/login")}>
+              Already have an Account?
+             </button>
             </div>
     );
 }
