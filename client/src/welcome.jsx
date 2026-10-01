@@ -8,12 +8,14 @@ function Welcome() {
 
             <h1>Welcome to Garden Growth!</h1>
             <p>Diving into Mental Health isn't Always Fun; so Make it!</p>
+            <p>New to the garden?</p>
              <button onClick={() => navigate("/registration")}>
               Create Your Profile!
              </button>
 
+            <p>Already have an account?</p>
              <button onClick={() => navigate("/login")}>
-              Already have an Account?
+              Sign In
              </button>
             </div>
     );
