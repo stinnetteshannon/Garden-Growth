@@ -1,5 +1,5 @@
 //homepage of the site 
-// import logo hedre 
+// import logo from
 import { useNavigate } from 'react-router-dom';
 function Welcome() {
     const navigate = useNavigate();
