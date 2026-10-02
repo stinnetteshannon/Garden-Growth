@@ -11,13 +11,6 @@ export default function Registration() {
     const [confirmPassword, setConfirmPassword] = useState("");
 
     const [errors, setErrors] = useState({});
-
-        console.log("Registration Info", {
-            firstName,
-            lastName, 
-            email, 
-            password
-        });
         
 
     // insert validations here 
@@ -27,10 +20,11 @@ export default function Registration() {
         e.firstName = "First name is required";
     if (!lastName.trim())
         e.lastName = "Last name is required";
-    if (!email.trim())
+    if (!email.trim()){
         e.email = "Email is required";
-    if (!email.includes("@"))
+    } else if (!email.includes("@")) {
         e.email = "Please enter valid email";
+    }
     if (!password.trim())
         e.password = "Password is required";
     if (password.length < 8) 
@@ -42,12 +36,44 @@ export default function Registration() {
 }
 
     // handle submission backend 
-    const onSubmit = (e) => {
+    const onSubmit = async (e) => {
         e.preventDefault();
-        const v = validateForm(); 
+        const v = validateForm();
         setErrors(v); 
 
-    }
+        if (Object.keys(v).length > 0) {
+            return;
+        }
+
+        try {
+            const response = await fetch("http://localhost:8080/user/users", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    first_name: firstName,
+                    last_name: lastName,
+                    email: email,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setErrors({
+                    form: data.message || data.error || "Registration failed"
+                });
+                return;
+
+            }
+        } catch{
+                setErrors({
+                    form: "An error occurred during registration"
+                });
+            }
+        }
     return (
         <div className="registration-form">
                 <form onSubmit={onSubmit}>
@@ -96,6 +122,7 @@ export default function Registration() {
                     />
                 </Field>
 
+            {errors.form && <p className="error">{errors.form}</p>}
             <button type="submit"> submit </button>
             </form>
         </div>
