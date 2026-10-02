@@ -2,6 +2,8 @@
 import cors from "cors";
 import express from "express";
 
+import user from "./routes/user.js";
+
 const app = express();
 const port = 8080; 
 
@@ -24,5 +26,7 @@ const  requestTime = function (req, res, next) {
     next();
 }
 app.use(requestTime);   
+app.use("/user", user);
+
 
 export default app;

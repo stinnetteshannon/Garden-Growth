@@ -22,13 +22,13 @@ export default function Login() {
 
             <input
                 type="email"
-                placeholder="Email"
+                placeholder="Enter Your Email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
             />
             <input
                 type="password"
-                placeholder="Password"
+                placeholder="Enter Your Password"
                 value={userPasswword}
                 onChange={(e) => setUserPassword(e.target.value)}
             />
