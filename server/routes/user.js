@@ -4,6 +4,7 @@ import { comparePassword, hashPassword } from "../utils/helper.js";
 
 const user = Router(); 
 
+// GET 
 user.get("/users", async (req, res) => {
     try {
         const [rows] = await connection.query("SELECT * FROM users");
@@ -15,18 +16,58 @@ user.get("/users", async (req, res) => {
     }
 });
 
+// POST 
 user.post("/users", async (req, res) => {
-    const { first_name, last_name, email, password } = req.body;
-
-    const hashedPassword = hashPassword(password);
-
     try {
-        const [result] = await connection.query("INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)", [first_name, last_name, email, hashedPassword]);
+        const { 
+            first_name, 
+            last_name,
+            email,
+            password
+        } = req.body;
 
-        res.status(201).json({ id: result.insertId, first_name, last_name, email });
+        if (!first_name || !last_name || !email || !password) {
+            return res.status(400).json({
+                error: "Missing required fields",
+                data: null
+            });
+        }
+
+        // Duplicate email check
+        const [duplicateCheck] = await connection.execute(
+            "SELECT * FROM users WHERE email = ?",
+            [email]
+        );
+
+        if (duplicateCheck.length > 0) {
+            return res.status(409).json({
+                status: 409,
+                message: "Email already exists",
+                data: null
+            });
+        }
+
+        // Hash password
+        const hashedPassword = hashPassword(password);
+
+        // Create user
+        const [rows] = await connection.execute(
+            "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",
+            [first_name, last_name, email, hashedPassword]
+        );
+
+        res.status(200).json({
+            status: 200,
+            message: "Users created successfully",
+            data: rows.insertId
+        });
+
     } catch (error) {
-        console.error("Error creating user:", error);
-        res.status(500).json({ error: "Failed to create user" });
+        res.status(500).json({
+            status: 500,
+            message: "Failed to create user",
+            data: null
+        });
     }
 });
 

@@ -1,5 +1,5 @@
 import { useState } from "react"; 
-import {link, useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import "./login.css"; 
 
 

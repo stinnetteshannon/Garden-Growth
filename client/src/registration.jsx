@@ -23,14 +23,18 @@ export default function Registration() {
     // insert validations here 
     function validateForm() {
         const e = {};
-    if (firstName === "") 
+    if (!firstName.trim())
         e.firstName = "First name is required";
-    if (lastName === "")
+    if (!lastName.trim())
         e.lastName = "Last name is required";
-    if (email ==="")
-        e.email = "Email is required"
-    if (password === "")
+    if (!email.trim())
+        e.email = "Email is required";
+    if (!email.includes("@"))
+        e.email = "Please enter valid email";
+    if (!password.trim())
         e.password = "Password is required";
+    if (password.length < 8) 
+        e.password = "Password must be at least 8 characters"; 
     if (password !== confirmPassword)
         e.confirmPassword ="Passwords do not match";
     return e;
@@ -69,7 +73,7 @@ export default function Registration() {
                 </Field>
 
                 <Field name = "Email" error={errors.email}>
-                     <input type="email" placeholder="Enter your email"  value={email}
+                     <input type="text" placeholder="Enter your email"  value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         />
                 </Field>
