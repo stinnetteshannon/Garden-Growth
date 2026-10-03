@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Field from "./Field"; 
+import { useNavigate } from "react-router-dom";
 
 
 export default function Registration() {
@@ -11,7 +12,8 @@ export default function Registration() {
     const [confirmPassword, setConfirmPassword] = useState("");
 
     const [errors, setErrors] = useState({});
-        
+    
+    const navigate = useNavigate();
 
     // validations
     function validateForm() {
@@ -68,12 +70,17 @@ export default function Registration() {
                 return;
 
             }
+
+            localStorage.setItem("verificationEmail", email);
+            navigate("/verify-email");
         } catch{
                 setErrors({
                     form: "An error occurred during registration"
                 });
             }
         }
+
+    
     return (
         <div className="registration-form">
                 <form onSubmit={onSubmit}>
