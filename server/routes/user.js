@@ -52,6 +52,7 @@ user.post("/users", async (req, res) => {
         const verificationToken = Math.floor(100000 + Math.random() * 900000).toString();
         const verificationTokenExp = new Date(Date.now() + 5 * 60 * 1000); 
 
+
         await connection.execute(
               `
             INSERT INTO email_otp (email, otp, expires_at)
@@ -65,11 +66,13 @@ user.post("/users", async (req, res) => {
 
         const subject = "Garden Growth Email Verification";
         
+    // email to user of OTP
         const body = `
             <h2>Email Verification</h2>
             <p>Your OTP is: ${verificationToken}</p>
             <p>This OTP will expire in 5 minutes.</p>
             `;
+    // sends email
         sendEmail(email, subject, body)
 
         // Hash password
@@ -93,6 +96,94 @@ user.post("/users", async (req, res) => {
             status: 500,
             message: "Failed to create user",
             data: null
+        });
+    }
+});
+
+// email verification 
+user.post("/verify-email", async (req, res) => {
+    try {
+        const { email, otp } = req.body || {};
+
+    // checks if there is no email or otp, if so return 400 error (invalid)
+        if (!email || !otp) {
+            return res.status(400).json({
+                status: 400, 
+                message: "Email and OTP are requied",
+                data: null, 
+            });
+        }
+
+    // sql, gets emails expiration and otp
+        const [rows]= await connection.execute(
+            `SELECT otp, expires_at FROM email_otp WHERE email = ? LIMIT 1`,
+            [email]
+        );
+
+    // if sql finds nothing in rows then invalid request, no otp
+        if (rows.length === 0) {
+            return res.status(400).json({
+                status: 400,
+                message: "OTP not found. Please request again.",
+                data: null,
+            });
+        }
+
+        // stores results form database rows into record
+        const record = rows[0];
+
+        // make data variable from expires_at
+        const expiresAt = new Date(record.expires_at);
+
+        // if current time is later than expiresAt then it is expired and it is deleted from sql
+        if (Date.now() > expiresAt.getTime()) {
+            await connection.execute(
+                `DELETE FROM email_otp WHERE email = ?`,
+                [email]
+            );
+
+            return res.status(400).json({
+                status: 400,
+                message: "OTP expired. Please request again.",
+                data: null,
+            });
+        }
+
+        // if results do not match email's given otp then invalid request
+        if (record.otp !== otp) {
+            return res.status(400).json({
+                status: 400,
+                message: "Invalid OTP.",
+                data: null,
+            });
+        }
+
+        // email is verified, so email is updated to verified in database
+        await connection.execute(
+            `UPDATE users SET email_verified = TRUE WHERE email = ?`,
+            [email]
+        );
+
+        // deletes otp afte success
+        await connection.execute(
+            `DELETE FROM email_otp WHERE email = ?`,
+            [email]
+        );
+
+        return res.status(200).json({
+            status: 200,
+            message: "Email verified successfully.",
+            data: null,
+        });
+
+    // error handling
+    } catch (err) {
+        console.error("Error verifying email:", err);
+
+        return res.status(500).json({
+            status: 500,
+            message: "Failed to verify email.",
+            data: null,
         });
     }
 });
