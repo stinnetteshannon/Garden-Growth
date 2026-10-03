@@ -1,6 +1,7 @@
 import { Router } from "express"; 
 import { connection } from "../connection/connection.js"; 
 import { comparePassword, hashPassword } from "../utils/helper.js";
+import { sendEmail } from "../utils/sendEmail.js";
 
 const user = Router(); 
 
@@ -62,6 +63,14 @@ user.post("/users", async (req, res) => {
              [email, verificationToken, verificationTokenExp]
         );
 
+        const subject = "Garden Growth Email Verification";
+        
+        const body = `
+            <h2>Email Verification</h2>
+            <p>Your OTP is: ${verificationToken}</p>
+            <p>This OTP will expire in 5 minutes.</p>
+            `;
+        sendEmail(email, subject, body)
 
         // Hash password
         const hashedPassword = hashPassword(password);
