@@ -13,7 +13,7 @@ export default function Registration() {
     const [errors, setErrors] = useState({});
         
 
-    // insert validations here 
+    // validations
     function validateForm() {
         const e = {};
     if (!firstName.trim())

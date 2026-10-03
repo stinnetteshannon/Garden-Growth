@@ -47,6 +47,22 @@ user.post("/users", async (req, res) => {
             });
         }
 
+        // for random token, 6 digits, USING PROF EXAMPLE REPO
+        const verificationToken = Math.floor(100000 + Math.random() * 900000).toString();
+        const verificationTokenExp = new Date(Date.now() + 5 * 60 * 1000); 
+
+        await connection.execute(
+              `
+            INSERT INTO email_otp (email, otp, expires_at)
+             VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE 
+             otp = VALUES(otp),
+             expires_at = VALUES(expires_at)
+               `,
+             [email, verificationToken, verificationTokenExp]
+        );
+
+
         // Hash password
         const hashedPassword = hashPassword(password);
 
@@ -63,6 +79,7 @@ user.post("/users", async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Error creating user:", error);
         res.status(500).json({
             status: 500,
             message: "Failed to create user",
