@@ -13,7 +13,7 @@ export default function Login() {
     
     const navigate = useNavigate();
 
-    const userLogin = (e) => {
+    const userLogin = async (e) => {
         e.preventDefault(); 
 
         const error = {};
@@ -36,7 +36,37 @@ export default function Login() {
         return;
     }
 
+    // backend 
+    try {
+        const response = await fetch("http://localhost:8080/user/login",{
+            method: "POST", 
+            headers: {
+                "Content-Type": "application/json"
+            }, 
+            body: JSON.stringify({
+                email: userEmail, 
+                password: userPasswword
+            })
+        });
 
+        const data = await response.json(); 
+
+        if (!response.ok) {
+            setErrors({
+                form: data.message || "Login failed"
+            });
+            return;
+        }
+
+        localStorage.setItem("awaitingOtp", userEmail);
+
+        navigate("/verify-otp"); 
+
+    }catch { 
+        setErrors({
+            form: "An error occurred. Please try again."
+     });
+    }
 };
 
     return (
@@ -63,6 +93,7 @@ export default function Login() {
         />
 
         {errors.password && <p>{errors.password}</p>}
+        {errors.form && <p>{errors.form}</p>}
 
         <button type="submit">Sign In</button>
 

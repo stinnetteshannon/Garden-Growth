@@ -2,6 +2,7 @@ import { Router } from "express";
 import { connection } from "../connection/connection.js"; 
 import { comparePassword, hashPassword } from "../utils/helper.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import { parseConnectionUrl } from "nodemailer/lib/shared";
 
 const user = Router(); 
 
@@ -188,4 +189,90 @@ user.post("/verify-email", async (req, res) => {
     }
 });
 
-export default user;
+// login 
+user.post("/login", async (req, res) => {
+    try {
+        const {email, password} = req.body || {};
+
+        if (!email || !password) {
+            return res.status(400).json({
+                status: 400, 
+                message: "Your email and password are required",
+                data: null
+            }); 
+        }
+
+        const [rows] = await connection.execute(
+            "SELECT * FROM users WHERE email = ? LIMIT 1",
+            [email]
+        );
+
+        if (rows.length ===0) {
+            return res.status(401).json({
+                status: 401, 
+                message: "Invalid email or password",
+                data: null 
+            });
+        }
+
+        const userRecord = rows[0]; 
+
+        if(!userRecord.email_verified) {
+            return res.status(401).json({
+                status: 401, 
+                message: "Verify your email before logging in", 
+                data: null 
+            }); 
+        }
+
+        if(!comparePassword(password, userRecord.password)){
+            return res.status(401).json({
+                status: 401, 
+                message: "Invalid email or password",
+                data: null
+            });
+        }
+
+          // for random token, 6 digits, USING PROF EXAMPLE REPO
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000); 
+
+        await connection.execute (
+            `
+            INSERT INTO email_otp(email, otp, expires_at)
+            VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+            otp = VALUES(otp),
+            expires_at = VALUES(expires_at)
+            `,
+            [email, otp, expiresAt]
+        );
+
+        const subject = "Garden Growth Login Verification";
+
+        const body = `
+            <h2>Login Verification</h2>
+            <p>Your 2FA code is: ${otp}</p>
+            <p>This code will expire in 5 minutes.</p>
+        `;
+
+        sendEmail(email, subject, body);
+
+        return res.status(200).json({
+            status: 200, 
+            message: "A one-time code was sent to your email", 
+            email: email 
+        });
+    
+    } catch (error) {
+        console.error("An error occured logging in:", error); 
+
+        return res.status(500).json({
+            status: 500, 
+            message: "Login failed", 
+            data: null
+        }); 
+    }
+});
+
+        export default user;
