@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+//two factor verification
 export default function VerifyLogin() {
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
@@ -53,7 +54,7 @@ export default function VerifyLogin() {
 
             localStorage.removeItem("awaitingOtp");
 
-            navigate("/");
+            navigate("/dashboard");
 
         } catch {
             setError("Something went wrong. Please try again.");

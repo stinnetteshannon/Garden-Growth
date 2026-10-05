@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+//verifies email
 export default function VerifyEmail() {
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
