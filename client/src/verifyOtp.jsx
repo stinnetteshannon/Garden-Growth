@@ -4,14 +4,18 @@ import { Link, useNavigate } from "react-router-dom";
 export default function VerifyEmail() {
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+    const [resending, setResending] = useState(false);
 
     const navigate = useNavigate();
 
     const email = localStorage.getItem("verificationEmail") || "";
 
+    // Verify the email OTP
     const handleVerifyEmail = async (e) => {
         e.preventDefault();
         setError("");
+        setMessage("");
 
         if (!email) {
             setError("No email found. Please register again.");
@@ -41,7 +45,9 @@ export default function VerifyEmail() {
             const data = await response.json();
 
             if (!response.ok) {
-                setError(data.message || "Email verification failed");
+                setError(
+                    data.message || "Email verification failed"
+                );
                 return;
             }
 
@@ -54,9 +60,60 @@ export default function VerifyEmail() {
         }
     };
 
+    // Resend the email verification code
+    const handleResend = async () => {
+        setError("");
+        setMessage("");
+
+        if (!email) {
+            setError("No email found. Please register again.");
+            return;
+        }
+
+        setResending(true);
+
+        try {
+            const response = await fetch(
+                "http://localhost:8080/user/resend-verification",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: email
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                setError(
+                    data.message ||
+                    "Failed to resend verification code."
+                );
+                return;
+            }
+
+            setMessage(
+                "A new verification code was sent to your email."
+            );
+
+        } catch {
+            setError(
+                "Something went wrong. Please try again."
+            );
+        } finally {
+            setResending(false);
+        }
+    };
+
     return (
         <div>
             <h1>Verify Your Email</h1>
+
+            <p>Enter the 6-digit code sent to your email.</p>
 
             <p>Email: {email}</p>
 
@@ -66,6 +123,8 @@ export default function VerifyEmail() {
 
                 <input
                     type="text"
+                    inputMode="numeric"
+                    maxLength={6}
                     value={otp}
                     onChange={(e) => setOtp(e.target.value)}
                     placeholder="Enter 6-digit OTP"
@@ -73,11 +132,25 @@ export default function VerifyEmail() {
 
                 {error && <p>{error}</p>}
 
+                {message && <p>{message}</p>}
+
                 <button type="submit">
                     Verify Email
                 </button>
 
             </form>
+
+            <p>Didn't receive the code?</p>
+
+            <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending}
+            >
+                {resending ? "Resending..." : "Resend Code"}
+            </button>
+
+            <br />
 
             <Link to="/registration">
                 Back to Registration

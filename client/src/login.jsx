@@ -60,7 +60,7 @@ export default function Login() {
 
         localStorage.setItem("awaitingOtp", userEmail);
 
-        navigate("/verify-otp"); 
+        navigate("/verify-login"); 
 
     }catch { 
         setErrors({
