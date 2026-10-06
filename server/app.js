@@ -13,6 +13,7 @@ app.listen(port, () => {
     console.log(`Server is listening to ${port}`);
 });
 
+// middleware, cors frontend backend
 app.use(cors({
     origin: "http://localhost:5173", 
     credentials: true,
@@ -20,8 +21,10 @@ app.use(cors({
     allowedHeaders: ["Content-Type"]
 }));
 
+// backend json
 app.use(express.json());
 
+// authentication, creates and manages session
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "secretkey",
