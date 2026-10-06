@@ -1,3 +1,5 @@
+// shortcut for structure in registration, used from prof repo
+
 export default function Field({ name, error, children }) {
     return (
         <div className="field">

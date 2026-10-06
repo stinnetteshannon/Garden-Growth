@@ -1,104 +1,154 @@
-import { useState } from "react"; 
-import {Link, useNavigate} from "react-router-dom";
-import "./login.css"; 
-
-
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./login.css";
 
 export default function Login() {
-    const [userEmail, setUserEmail] = useState(""); 
+    const [userEmail, setUserEmail] = useState("");
     const [userPasswword, setUserPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-
-    const [errors, setErrors] = useState({});
-    
     const navigate = useNavigate();
 
-    const userLogin = async (e) => {
-        e.preventDefault(); 
-
-        const error = {};
-
-    if (!userEmail.trim()) {
-        error.email = "Email is required";
-    } else if (!userEmail.includes("@")) {
-        error.email = "Please enter a valid email";
+    // input change func
+    function handleInputChange(identifier, value) {
+        if (identifier === "email") {
+            setUserEmail(value);
+        } else {
+            setUserPassword(value);
+        }
     }
 
-    if (!userPasswword.trim()) {
-        error.password = "Password is required";
-    } else if (userPasswword.length < 8) {
-        error.password = "Password must be at least 8 characters";
-    }
+    // login form
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setError("");
 
-    setErrors(error);
-
-    if (Object.keys(error).length > 0) {
-        return;
-    }
-
-    // backend 
-    try {
-        const response = await fetch("http://localhost:8080/user/login",{
-            method: "POST", 
-            headers: {
-                "Content-Type": "application/json"
-            }, 
-            body: JSON.stringify({
-                email: userEmail, 
-                password: userPasswword
-            })
-        });
-
-        const data = await response.json(); 
-
-        if (!response.ok) {
-            setErrors({
-                form: data.message || "Login failed"
-            });
+        // if user does not put in an email or has wrong symbols, then error
+        if (!userEmail.trim()) {
+            setError("Email is required.");
+            return;
+        } else if (!userEmail.includes("@")) {
+            setError("Please enter a valid email.");
             return;
         }
 
-        localStorage.setItem("awaitingOtp", userEmail);
+        // if user puts no password or less than 8 value, then error
+        if (!userPasswword.trim()) {
+            setError("Password is required.");
+            return;
+        } else if (userPasswword.length < 8) {
+            setError("Password must be at least 8 characters.");
+            return;
+        }
 
-        navigate("/verify-login"); 
+        setLoading(true);
 
-    }catch { 
-        setErrors({
-            form: "An error occurred. Please try again."
-     });
-    }
-};
+        // sends login info to backend
+        try {
+            const response = await fetch(
+                "http://localhost:8080/user/login",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include", // cookie
+                    body: JSON.stringify({
+                        email: userEmail,
+                        password: userPasswword
+                    })
+                }
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            // check if success or not
+            if (!response.ok) {
+                setError(data?.message || "Login failed");
+                return;
+            }
+
+            // temp store email
+            localStorage.setItem("awaitingOtp", userEmail);
+
+            // goes to verify login page
+            navigate("/verify-login");
+
+        } catch (error) {
+            setError(
+                error?.message || "Something went wrong."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
-        <div>
-    <h1>Welcome Back!</h1>
-    <p>Sign in to your account here</p>
+        <div id="login">
 
-    <form onSubmit={userLogin}>
+            {error && (
+                <div
+                    style={{
+                        background: "white",
+                        padding: 10,
+                        borderRadius: 6,
+                        marginBottom: 12,
+                        border: "1px solid pink",
+                        color: "red",
+                    }}
+                >
+                    {error}
+                </div>
+            )}
 
-        <input
-            type="email"
-            placeholder="Enter Your Email"
-            value={userEmail}
-            onChange={(e) => setUserEmail(e.target.value)}
-        />
+            <form onSubmit={handleLogin}>
 
-        {errors.email && <p>{errors.email}</p>}
+                <div className="controls">
 
-        <input
-            type="password"
-            placeholder="Enter Your Password"
-            value={userPasswword}
-            onChange={(e) => setUserPassword(e.target.value)}
-        />
+                    <p>
+                        <label>Email</label>
+                        <input
+                            type="email"
+                            value={userEmail}
+                            onChange={(e) =>
+                                handleInputChange(
+                                    "email",
+                                    e.target.value
+                                )
+                            }
+                        />
+                    </p>
 
-        {errors.password && <p>{errors.password}</p>}
-        {errors.form && <p>{errors.form}</p>}
+                    <p>
+                        <label>Password</label>
+                        <input
+                            type="password"
+                            value={userPasswword}
+                            onChange={(e) =>
+                                handleInputChange(
+                                    "password",
+                                    e.target.value
+                                )
+                            }
+                        />
+                    </p>
+                </div>
+                <div className="actions">
+                    <Link to="/registration" className="link"style={{ textAlign: "center" }}>
+                        Need to Register?
+                    </Link>
+                    <button
+                        className="button"
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? "Signing in..." : "Sign In"}
+                    </button>
 
-        <button type="submit">Sign In</button>
+                </div>
 
-        </form>
-    </div>
+            </form>
+        </div>
     );
 }
-

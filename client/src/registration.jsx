@@ -1,138 +1,209 @@
 import { useState } from "react";
-import Field from "./Field"; 
+import Field from "./Field";
 import { useNavigate } from "react-router-dom";
 
-
 export default function Registration() {
-    // fields for form
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState(""); 
-    const [confirmPassword, setConfirmPassword] = useState("");
+    // stores all info into form
+    const [form, setForm] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+    });
 
     const [errors, setErrors] = useState({});
-    
+
     const navigate = useNavigate();
 
-    // validations
-    function validateForm() {
-        const e = {};
-    if (!firstName.trim())
-        e.firstName = "First name is required";
-    if (!lastName.trim())
-        e.lastName = "Last name is required";
-    if (!email.trim()){
-        e.email = "Email is required";
-    } else if (!email.includes("@")) {
-        e.email = "Please enter valid email";
+    function updateField(field, value) {
+        setForm((prev) => ({  ...prev, [field]: value }));
     }
-    if (!password.trim())
-        e.password = "Password is required";
-    if (password.length < 8) 
-        e.password = "Password must be at least 8 characters"; 
-    if (password !== confirmPassword)
-        e.confirmPassword ="Passwords do not match";
-    return e;
 
-}
+    // validation errors
+    function validate() {
+        const e = {};
 
-    // handle submission backend 
-    const onSubmit = async (e) => {
+        // if first name was not entered then error
+        if (!form.firstName.trim())e.firstName = "First name is required";
+        // if last name was not entered, then error
+        if (!form.lastName.trim())  e.lastName = "Last name is required";
+
+        // if email was not entered or wrong symbol then error
+        if (!form.email.trim()){ e.email = "Email is required";
+         }else if (!form.email.includes("@")) { e.email = "Please enter valid email";
+         }
+
+         // if no password was entered or less than 8 value then error
+        if (!form.password.trim()) { e.password = "Password is required";
+        } else if (form.password.length < 8) { e.password = "Password must be at least 8 characters";
+        }
+
+        // if confirmed password not entered or passwords do not match then error
+        if (!form.confirmPassword.trim()) {e.confirmPassword = "Please confirm your password";
+         } else if (form.password !== form.confirmPassword){ e.confirmPassword = "Passwords do not match";
+         }
+        return e;
+    }
+
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const v = validateForm();
-        setErrors(v); 
 
+        const v = validate();
+        setErrors(v);
+
+        // if any validation errors then return
         if (Object.keys(v).length > 0) {
             return;
         }
 
         try {
-            const response = await fetch("http://localhost:8080/user/users", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    first_name: firstName,
-                    last_name: lastName,
-                    email: email,
-                    password: password
-                })
-            });
+            // send registration info to backend using POST
+            const response = await fetch(
+                "http://localhost:8080/user/users",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include", // cookie
+                    body: JSON.stringify({
+                        first_name: form.firstName,
+                        last_name: form.lastName,
+                        email: form.email,
+                        password: form.password,
+                    }),
+                }
+            );
 
-            const data = await response.json();
+            // convert response to javascript
+            const data = await response.json().catch(() => ({}));
 
+            // if unsuccessful backend then error
             if (!response.ok) {
-                setErrors({
-                    form: data.message || data.error || "Registration failed"
+                setErrors({ form: data.message || data.error ||"Registration failed",
                 });
                 return;
-
             }
 
-            localStorage.setItem("verificationEmail", email);
+            // temp save email verification
+            localStorage.setItem(
+                "verificationEmail",
+                form.email
+            );
+
+            /// send user to email verification page
             navigate("/verify-email");
-        } catch{
-                setErrors({
-                    form: "An error occurred during registration"
-                });
-            }
+
+        } catch {
+            setErrors({
+                form: "An error occurred during registration",
+            });
         }
+    };
 
-    
     return (
-        <div className="registration-form">
-                <form onSubmit={onSubmit}>
-                 <h1>Start your Journey Here!</h1>
-                 <p>Welcome to the registration page</p>
+        <form
+            className="registration-form"
+            onSubmit={handleSubmit}
+        >
+            <h1>Start your Journey Here!</h1>
 
-                <Field name = "First Name" error={errors.firstName}>
-                     <input
-                       type="text"
-                       placeholder="Enter your first name"
-                       value={firstName}
-                       onChange={(e) => setFirstName(e.target.value)}
-                     />
-                </Field>
+            <p>Welcome to the registration page</p>
 
-                <Field name = "Last Name" error={errors.lastName}>
-                     <input
-                       type="text"
-                       placeholder="Enter your last name"
-                       value={lastName}
-                       onChange={(e) => setLastName(e.target.value)}
-                     />
-                </Field>
+            <Field
+                name="First Name"
+                error={errors.firstName}
+            >
+                <input
+                    type="text"
+                    placeholder="Enter your first name"
+                    value={form.firstName}
+                    onChange={(e) =>
+                        updateField(
+                            "firstName",
+                            e.target.value
+                        )
+                    }
+                />
+            </Field>
 
-                <Field name = "Email" error={errors.email}>
-                     <input type="text" placeholder="Enter your email"  value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        />
-                </Field>
+            <Field
+                name="Last Name"
+                error={errors.lastName}
+            >
+                <input
+                    type="text"
+                    placeholder="Enter your last name"
+                    value={form.lastName}
+                    onChange={(e) =>
+                        updateField(
+                            "lastName",
+                            e.target.value
+                        )
+                    }
+                />
+            </Field>
 
-                <Field name = "Password" error={errors.password}>
-                     <input 
-                         type ="password"
-                         placeholder = "Create your password"
-                         value={password}
-                         onChange={(e) => setPassword(e.target.value)}
-                    />
-                </Field>
+            <Field
+                name="Email"
+                error={errors.email}
+            >
+                <input
+                    type="text"
+                    placeholder="Enter your email"
+                    value={form.email}
+                    onChange={(e) =>
+                        updateField(
+                            "email",
+                            e.target.value
+                        )
+                    }
+                />
+            </Field>
 
-                <Field name = "Confirm Password" error={errors.confirmPassword}>
-                     <input 
-                         type ="password"
-                         placeholder = "Confirm your password"
-                         value={confirmPassword}
-                         onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                </Field>
+            <Field
+                name="Password"
+                error={errors.password}
+            >
+                <input
+                    type="password"
+                    placeholder="Create your password"
+                    value={form.password}
+                    onChange={(e) =>
+                        updateField(
+                            "password",
+                            e.target.value
+                        )
+                    }
+                />
+            </Field>
 
-            {errors.form && <p className="error">{errors.form}</p>}
-            <button type="submit"> submit </button>
-            </form>
-        </div>
+            <Field
+                name="Confirm Password"
+                error={errors.confirmPassword}
+            >
+                <input
+                    type="password"
+                    placeholder="Confirm your password"
+                    value={form.confirmPassword}
+                    onChange={(e) =>
+                        updateField(
+                            "confirmPassword",
+                            e.target.value
+                        )
+                    }
+                />
+            </Field>
+
+            {errors.form && (
+                <p className="error">{errors.form}</p>
+            )}
+
+            <button type="submit">
+                Sign Up
+            </button>
+        </form>
     );
 }
-

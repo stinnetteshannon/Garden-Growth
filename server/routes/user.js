@@ -5,22 +5,60 @@ import { sendEmail } from "../utils/sendEmail.js";
 
 const user = Router();
 
+
+// GET request to /users
 user.get("/users", async (req, res) => {
     try {
-        const [rows] = await connection.query("SELECT * FROM users");
+        // request database for all users
+        const [rows] = await connection.execute(
+            "SELECT id, first_name, last_name, email, email_verified, created_at FROM users"
+        );
 
-        res.json(rows);
-    } catch (error) {
-        console.error("Error fetching users:", error);
+        // success code
+        res.status(200).json({
+            status: 200,
+            message: "Users fetched successfully",
+            data: rows
+        });
 
+    } catch (err) {
+        console.error("Error fetching users:", err);
+
+        // something went wrong code
         res.status(500).json({
-            error: "Failed to fetch users"
+            status: 500,
+            message: "Failed to fetch users",
+            data: null
         });
     }
 });
 
+
+// GET request to /userProfile
+user.get("/userProfile", (req, res) => {
+
+    // if no login session or authentication then error
+    if (!req.session || !req.session.isAuthenticated) {
+        return res.status(401).json({
+            status: 401,
+            message: "Unauthorized",
+            data: null
+        });
+    }
+
+    // if user authenticated then success
+    res.status(200).json({
+        status: 200,
+        message: "User authorized",
+        data: req.session.user
+    });
+});
+
+
+// POST request to /users
 user.post("/users", async (req, res) => {
     try {
+        // registration form get info
         const {
             first_name,
             last_name,
@@ -28,18 +66,22 @@ user.post("/users", async (req, res) => {
             password
         } = req.body;
 
+        // makes sure fields are given
         if (!first_name || !last_name || !email || !password) {
             return res.status(400).json({
-                error: "Missing required fields",
+                status: 400,
+                message: "Missing required fields",
                 data: null
             });
         }
 
+        // check if another user in database has email
         const [duplicateCheck] = await connection.execute(
             "SELECT * FROM users WHERE email = ?",
             [email]
         );
 
+        // if one user or more was found then email already exists
         if (duplicateCheck.length > 0) {
             return res.status(409).json({
                 status: 409,
@@ -48,12 +90,15 @@ user.post("/users", async (req, res) => {
             });
         }
 
+        // generate OTP
         const verificationToken =
             Math.floor(100000 + Math.random() * 900000).toString();
 
+        // expiration 5 min
         const verificationTokenExp =
             new Date(Date.now() + 5 * 60 * 1000);
 
+        // OTP saved in database using mysql
         await connection.execute(
             `
             INSERT INTO email_otp (email, otp, expires_at)
@@ -62,34 +107,42 @@ user.post("/users", async (req, res) => {
                 otp = VALUES(otp),
                 expires_at = VALUES(expires_at)
             `,
-            [email, verificationToken, verificationTokenExp]
+            [
+                email,
+                verificationToken,
+                verificationTokenExp
+            ]
         );
 
         const subject = "Garden Growth Email Verification";
 
-        const body = `
-            <h2>Email Verification</h2>
-            <p>Your OTP is: ${verificationToken}</p>
-            <p>This OTP will expire in 5 minutes.</p>
-        `;
+        const body = `To verify please enter the one time code that expires in 5 minutes: ${verificationToken}`;
 
         sendEmail(email, subject, body);
 
+        // hash password of user before saving it
         const hashedPassword = hashPassword(password);
 
+        // insert new created user into database
         const [rows] = await connection.execute(
             "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",
-            [first_name, last_name, email, hashedPassword]
+            [
+                first_name,
+                last_name,
+                email,
+                hashedPassword
+            ]
         );
 
+        // success
         res.status(200).json({
             status: 200,
             message: "Users created successfully",
             data: rows.insertId
         });
 
-    } catch (error) {
-        console.error("Error creating user:", error);
+    } catch (err) {
+        console.error("Error creating user:", err);
 
         res.status(500).json({
             status: 500,
@@ -99,10 +152,14 @@ user.post("/users", async (req, res) => {
     }
 });
 
+
+// POST request to /verify-email
 user.post("/verify-email", async (req, res) => {
     try {
+        // receive email and otp from front end
         const { email, otp } = req.body || {};
 
+        // if no email or otp, then error
         if (!email || !otp) {
             return res.status(400).json({
                 status: 400,
@@ -111,6 +168,7 @@ user.post("/verify-email", async (req, res) => {
             });
         }
 
+        // find the otp for the email
         const [rows] = await connection.execute(
             `
             SELECT otp, expires_at
@@ -121,6 +179,7 @@ user.post("/verify-email", async (req, res) => {
             [email]
         );
 
+        // if 0 then no otp was found, error
         if (rows.length === 0) {
             return res.status(400).json({
                 status: 400,
@@ -132,8 +191,10 @@ user.post("/verify-email", async (req, res) => {
         const record = rows[0];
         const expiresAt = new Date(record.expires_at);
 
-        // Check expiration
+        // checks for expiration
         if (Date.now() > expiresAt.getTime()) {
+
+            // deletes expired otp
             await connection.execute(
                 "DELETE FROM email_otp WHERE email = ?",
                 [email]
@@ -146,7 +207,7 @@ user.post("/verify-email", async (req, res) => {
             });
         }
 
-        // Check OTP
+        // if otp does not match database, then error
         if (record.otp !== otp) {
             return res.status(400).json({
                 status: 400,
@@ -155,13 +216,13 @@ user.post("/verify-email", async (req, res) => {
             });
         }
 
-        // Mark email as verified
+        // otp correct so set email_verified
         await connection.execute(
             "UPDATE users SET email_verified = TRUE WHERE email = ?",
             [email]
         );
 
-        // Delete used OTP
+        // deletes otp
         await connection.execute(
             "DELETE FROM email_otp WHERE email = ?",
             [email]
@@ -173,8 +234,8 @@ user.post("/verify-email", async (req, res) => {
             data: null
         });
 
-    } catch (error) {
-        console.error("Error verifying email:", error);
+    } catch (err) {
+        console.error("Error verifying email:", err);
 
         return res.status(500).json({
             status: 500,
@@ -184,10 +245,14 @@ user.post("/verify-email", async (req, res) => {
     }
 });
 
+
+// POST request to /resend-verification
 user.post("/resend-verification", async (req, res) => {
     try {
+        // get email
         const { email } = req.body || {};
 
+        // requires email
         if (!email) {
             return res.status(400).json({
                 status: 400,
@@ -196,12 +261,15 @@ user.post("/resend-verification", async (req, res) => {
             });
         }
 
+        // generate otp
         const verificationToken =
             Math.floor(100000 + Math.random() * 900000).toString();
 
+        // expiration
         const verificationTokenExp =
             new Date(Date.now() + 5 * 60 * 1000);
 
+        // insert otp into database
         await connection.execute(
             `
             INSERT INTO email_otp (email, otp, expires_at)
@@ -210,16 +278,16 @@ user.post("/resend-verification", async (req, res) => {
                 otp = VALUES(otp),
                 expires_at = VALUES(expires_at)
             `,
-            [email, verificationToken, verificationTokenExp]
+            [
+                email,
+                verificationToken,
+                verificationTokenExp
+            ]
         );
 
         const subject = "Garden Growth Email Verification";
 
-        const body = `
-            <h2>Email Verification</h2>
-            <p>Your new OTP is: ${verificationToken}</p>
-            <p>This OTP will expire in 5 minutes.</p>
-        `;
+        const body = `To verify please enter the one time code that expires in 5 minutes: ${verificationToken}`;
 
         sendEmail(email, subject, body);
 
@@ -229,8 +297,8 @@ user.post("/resend-verification", async (req, res) => {
             data: null
         });
 
-    } catch (error) {
-        console.error("Error resending verification code:", error);
+    } catch (err) {
+        console.error("Error resending verification code:", err);
 
         return res.status(500).json({
             status: 500,
@@ -240,10 +308,14 @@ user.post("/resend-verification", async (req, res) => {
     }
 });
 
+
+// POST request to /login
 user.post("/login", async (req, res) => {
     try {
+        // get frontend email and password
         const { email, password } = req.body || {};
 
+        // requires both
         if (!email || !password) {
             return res.status(400).json({
                 status: 400,
@@ -252,11 +324,13 @@ user.post("/login", async (req, res) => {
             });
         }
 
+        // find user using email
         const [rows] = await connection.execute(
             "SELECT * FROM users WHERE email = ? LIMIT 1",
             [email]
         );
 
+        // if none then invalid email or password
         if (rows.length === 0) {
             return res.status(401).json({
                 status: 401,
@@ -267,6 +341,7 @@ user.post("/login", async (req, res) => {
 
         const userRecord = rows[0];
 
+        // user must be verified
         if (!userRecord.email_verified) {
             return res.status(401).json({
                 status: 401,
@@ -275,6 +350,7 @@ user.post("/login", async (req, res) => {
             });
         }
 
+        // compare password entered to the hashed password
         if (!comparePassword(password, userRecord.password)) {
             return res.status(401).json({
                 status: 401,
@@ -283,12 +359,15 @@ user.post("/login", async (req, res) => {
             });
         }
 
+        // generate otp
         const otp =
             Math.floor(100000 + Math.random() * 900000).toString();
 
+        // generate expiration
         const expiresAt =
             new Date(Date.now() + 5 * 60 * 1000);
 
+        // insert otp
         await connection.execute(
             `
             INSERT INTO email_otp(email, otp, expires_at)
@@ -297,16 +376,16 @@ user.post("/login", async (req, res) => {
                 otp = VALUES(otp),
                 expires_at = VALUES(expires_at)
             `,
-            [email, otp, expiresAt]
+            [
+                email,
+                otp,
+                expiresAt
+            ]
         );
 
         const subject = "Garden Growth Login Verification";
 
-        const body = `
-            <h2>Login Verification</h2>
-            <p>Your 2FA code is: ${otp}</p>
-            <p>This code will expire in 5 minutes.</p>
-        `;
+        const body = `To verify please enter the one time code that expires in 5 minutes: ${otp}`;
 
         sendEmail(email, subject, body);
 
@@ -316,8 +395,8 @@ user.post("/login", async (req, res) => {
             email: email
         });
 
-    } catch (error) {
-        console.error("An error occurred logging in:", error);
+    } catch (err) {
+        console.error("Login error:", err);
 
         return res.status(500).json({
             status: 500,
@@ -327,10 +406,14 @@ user.post("/login", async (req, res) => {
     }
 });
 
+
+// POST /resend-2fa
 user.post("/resend-2fa", async (req, res) => {
     try {
+        // get email
         const { email } = req.body || {};
 
+        // requires email
         if (!email) {
             return res.status(400).json({
                 status: 400,
@@ -339,10 +422,15 @@ user.post("/resend-2fa", async (req, res) => {
             });
         }
 
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        // generate otp
+        const otp =
+            Math.floor(100000 + Math.random() * 900000).toString();
 
-        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        // expiration
+        const expiresAt =
+            new Date(Date.now() + 5 * 60 * 1000);
 
+        // insert otp
         await connection.execute(
             `
             INSERT INTO email_otp (email, otp, expires_at)
@@ -351,17 +439,17 @@ user.post("/resend-2fa", async (req, res) => {
                 otp = VALUES(otp),
                 expires_at = VALUES(expires_at)
             `,
-            [email, otp, expiresAt]
+            [
+                email,
+                otp,
+                expiresAt
+            ]
         );
 
         const subject = "Garden Growth Login Verification";
 
-        const body = `
-            <h2>Login Verification</h2>
-            <p>Your new 2FA code is: ${otp}</p>
-            <p>This code will expire in 5 minutes.</p>
-        `;
-        
+        const body = `To verify please enter the one time code that expires in 5 minutes: ${otp}`;
+
         sendEmail(email, subject, body);
 
         return res.status(200).json({
@@ -370,8 +458,8 @@ user.post("/resend-2fa", async (req, res) => {
             data: null
         });
 
-    } catch (error) {
-        console.error("Error resending 2FA code:", error);
+    } catch (err) {
+        console.error("Error resending 2FA code:", err);
 
         return res.status(500).json({
             status: 500,
@@ -381,10 +469,14 @@ user.post("/resend-2fa", async (req, res) => {
     }
 });
 
+
+// POST /verify-2fa
 user.post("/verify-2fa", async (req, res) => {
     try {
+        // get email and otp
         const { email, otp } = req.body || {};
 
+        // requires both
         if (!email || !otp) {
             return res.status(400).json({
                 status: 400,
@@ -393,6 +485,7 @@ user.post("/verify-2fa", async (req, res) => {
             });
         }
 
+        // find otp for email
         const [rows] = await connection.execute(
             `
             SELECT *
@@ -403,6 +496,7 @@ user.post("/verify-2fa", async (req, res) => {
             [email]
         );
 
+        // if find none then invalid
         if (rows.length === 0) {
             return res.status(401).json({
                 status: 401,
@@ -413,7 +507,15 @@ user.post("/verify-2fa", async (req, res) => {
 
         const otpRecord = rows[0];
 
+        // check expiration
         if (new Date() > new Date(otpRecord.expires_at)) {
+
+            // delete expired otp
+            await connection.execute(
+                "DELETE FROM email_otp WHERE email = ?",
+                [email]
+            );
+
             return res.status(401).json({
                 status: 401,
                 message: "Verification code has expired",
@@ -421,6 +523,7 @@ user.post("/verify-2fa", async (req, res) => {
             });
         }
 
+        // if otp does not match the record in database then invalid
         if (otp !== otpRecord.otp) {
             return res.status(401).json({
                 status: 401,
@@ -429,11 +532,13 @@ user.post("/verify-2fa", async (req, res) => {
             });
         }
 
+        // delete the used otp
         await connection.execute(
             "DELETE FROM email_otp WHERE email = ?",
             [email]
         );
 
+        // find user info
         const [userRows] = await connection.execute(
             `
             SELECT id, first_name, last_name, email
@@ -444,8 +549,10 @@ user.post("/verify-2fa", async (req, res) => {
             [email]
         );
 
+        // get the user record
         const userRecord = userRows[0];
 
+        // put authenticated user info into session
         req.session.user = {
             id: userRecord.id,
             first_name: userRecord.first_name,
@@ -453,6 +560,7 @@ user.post("/verify-2fa", async (req, res) => {
             email: userRecord.email
         };
 
+        // session authenticated
         req.session.isAuthenticated = true;
 
         return res.status(200).json({
@@ -461,8 +569,8 @@ user.post("/verify-2fa", async (req, res) => {
             data: null
         });
 
-    } catch (error) {
-        console.error("There was an error:", error);
+    } catch (err) {
+        console.error("2FA verification error:", err);
 
         return res.status(500).json({
             status: 500,
@@ -473,26 +581,13 @@ user.post("/verify-2fa", async (req, res) => {
 });
 
 
-
-user.get("/userProfile", (req, res) => {
-    if (!req.session || !req.session.isAuthenticated) {
-        return res.status(401).json({
-            status: 401,
-            message: "Unauthorized",
-            data: null
-        });
-    }
-
-    return res.status(200).json({
-        status: 200,
-        message: "User authorized",
-        data: req.session.user
-    });
-});
-
+// POST logout
 user.post("/logout", (req, res) => {
-    req.session.destroy((error) => {
-        if (error) {
+
+    // destroy current session login
+    req.session.destroy((err) => {
+
+        if (err) {
             return res.status(500).json({
                 status: 500,
                 message: "Logout failed",
@@ -500,6 +595,7 @@ user.post("/logout", (req, res) => {
             });
         }
 
+        // remove session cookie from browser
         res.clearCookie("connect.sid");
 
         return res.status(200).json({
@@ -509,5 +605,6 @@ user.post("/logout", (req, res) => {
         });
     });
 });
+
 
 export default user;

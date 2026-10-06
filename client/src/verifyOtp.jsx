@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import "./login.css";
 
 //verifies email
 export default function VerifyEmail() {
@@ -18,17 +19,20 @@ export default function VerifyEmail() {
         setError("");
         setMessage("");
 
+        // if no email found then error
         if (!email) {
             setError("No email found. Please register again.");
             return;
         }
 
+        // if not valid code then error
         if (!/^\d{6}$/.test(otp)) {
             setError("Please enter a valid 6-digit OTP.");
             return;
         }
 
         try {
+            // request verification from backend using POST
             const response = await fetch(
                 "http://localhost:8080/user/verify-email",
                 {
@@ -36,6 +40,7 @@ export default function VerifyEmail() {
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    credentials: "include", // cookie
                     body: JSON.stringify({
                         email: email,
                         otp: otp
@@ -43,8 +48,10 @@ export default function VerifyEmail() {
                 }
             );
 
+            // convert to javascript
             const data = await response.json();
 
+            // if rejected then error
             if (!response.ok) {
                 setError(
                     data.message || "Email verification failed"
@@ -52,8 +59,10 @@ export default function VerifyEmail() {
                 return;
             }
 
+            // if success then remove 
             localStorage.removeItem("verificationEmail");
 
+            // navigates user to login page
             navigate("/login");
 
         } catch {
@@ -74,6 +83,7 @@ export default function VerifyEmail() {
         setResending(true);
 
         try {
+            // request OTP again
             const response = await fetch(
                 "http://localhost:8080/user/resend-verification",
                 {
@@ -81,6 +91,7 @@ export default function VerifyEmail() {
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    credentials: "include",
                     body: JSON.stringify({
                         email: email
                     })
@@ -111,7 +122,7 @@ export default function VerifyEmail() {
     };
 
     return (
-        <div>
+        <div className="verify-page">
             <h1>Verify Your Email</h1>
 
             <p>Enter the 6-digit code sent to your email.</p>

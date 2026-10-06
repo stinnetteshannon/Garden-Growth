@@ -1,0 +1,302 @@
+.welcome {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg, white, white);
+}
+
+.welcome h1 {
+    color: green;
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: darkgreen;
+    font-size: 17px;
+    margin: 10px 0;
+}
+
+.welcome button {
+    padding: 15px 25px;
+    margin: 5px 0 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: green;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#login {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg, white, white);
+}
+
+#login form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#login h1 {
+    color: green;
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+#login p {
+    color: darkgreen;
+    font-size: 17px;
+    margin: 10px 0;
+}
+
+#login label {
+    color: darkgreen;
+    font-size: 17px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+#login input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid green;
+    font-size: 16px;
+     border-radius: 10px;
+}
+
+#login .controls {
+    margin-bottom: 10px;
+}
+
+#login .actions {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+#login .link {
+    color: green; 
+    font-size: 13px; 
+    margin-bottom: 14px;
+    text-decoration: none;
+}
+
+#login .button {
+    display: inline-block;
+    padding: 15px 25px;
+    border: none;
+    margin: 5px 0 10px;
+    border-radius: 10px;
+    font-size: 17px;
+    background-color: green;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+#login .button:hover {
+    background-color: darkgreen;
+}
+
+.registration-form {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg, white, white);
+}
+
+.registration-form h1 {
+    color: green;
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.registration-form > p {
+    color: darkgreen;
+    font-size: 17px;
+    margin: 10px 0;
+}
+
+
+.registration-form label {
+    color: darkgreen;
+    font-size: 17px;
+    display: block;
+    margin-bottom: 5px;
+}
+.registration-form input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid green;
+    font-size: 16px;
+    border-radius: 10px;
+}
+.registration-form button {
+    display: inline-block;
+    padding: 15px 25px;
+    border: none;
+    margin: 10px 0;
+    border-radius: 10px;
+    font-size: 17px;
+    background-color: green;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.registration-form button:hover {
+    background-color: darkgreen;
+}
+
+.registration-form .error {
+    color: red;
+    font-size: 14px;
+    margin: 5px 0 10px;
+}
+.verify-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg, white, white);
+}
+
+.verify-page h1 {
+    color: green;
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.verify-page p {
+    color: darkgreen;
+    font-size: 17px;
+    margin: 10px 0;
+}
+
+.verify-page label {
+    color: darkgreen;
+    font-size: 17px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.verify-page input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid green;
+    font-size: 16px;
+    border-radius: 10px;
+}
+
+.verify-page form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.verify-page button {
+    display: inline-block;
+    padding: 15px 25px;
+    border: none;
+    margin: 5px 0 10px;
+    border-radius: 10px;
+    font-size: 17px;
+    background-color: green;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.verify-page a {
+    color: green;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.verify-page button:hover {
+    background-color: darkgreen;
+}
+.verify-page a:hover {
+    color: darkgreen;
+    text-decoration: underline;
+}
+.dashboard {
+    min-height: 100vh;
+    padding: 40px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, white, white);
+}
+
+.dashboard h2 {
+    color: green;
+    font-size: 40px;
+    margin: 0;
+}
+
+.dashboard h3 {
+    color: darkgreen;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.dashboard button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: green;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.dashboard button:hover {
+    background-color: darkgreen;
+}
+
+.dashboard > div {
+    max-width: 900px;
+    margin: 40px auto;
+}
+
+.dashboard > div > div {
+    padding: 20px;
+    border: 1px solid green;
+    border-radius: 10px;
+    background-color: white;
+}
+
+.dashboard strong {
+    color: darkgreen;
+}
+.dashboard span {
+    color: black;
+}

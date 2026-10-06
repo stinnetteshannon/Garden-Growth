@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import "./login.css";
 
 export default function Welcome() {
     const navigate = useNavigate();
