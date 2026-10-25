@@ -50,7 +50,25 @@ goals.post("/", loginRequired, async (req, res) => {
 });
 
 // get request to view all goals
-goals.get("/",)
+goals.get("/",  loginRequired, async (req, res) => {
+    try {
+        const userId = req.session.user.id; 
+        const [rows] = await connection.execute(
+            `SELECT * FROM goals 
+            WHERE user_id = ?
+            ORDER BY created_at DESC` ,
+            [userId]
+        );
+
+        return res.status(200).json(rows); 
+    } catch (error) {
+        console.error("Error fetching goals:", error); 
+        return res.status(500).json({
+            message: "Failed to fetch goals..."
+        });
+    }
+
+    });
 
 // get request to view all goals
 goals.get("/",)
