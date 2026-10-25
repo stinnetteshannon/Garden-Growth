@@ -70,8 +70,31 @@ goals.get("/",  loginRequired, async (req, res) => {
 
     });
 
-// get request to view all goals
-goals.get("/",)
+// get request to view a a specific goal
+goals.get("/: id", loginRequired, async (req, res) => {
+    try {
+        const userId = req.session.user.id; 
+        const goalId = req.params.id; 
+        
+        const [rows] = await connection.execute(
+            `SELECT * FROM goals 
+            WHERE goal_id = ? AND user_id = ?`,
+            [goalId, userId]
+        );
+
+        if(rows.length === 0){
+            return res.status(404).json({
+                message: "Goal was not found..."
+        });
+    }
+        return res.status(200).json(rows[0]); 
+} catch (error) {
+    console.error("Error fetching goal: ", error);
+    return res.status(500).json({
+        message: "Failed to fetch..."
+    });
+} 
+});
 
 // put request to update goal 
 goals.put("/", )
