@@ -97,6 +97,67 @@ goals.get("/: id", loginRequired, async (req, res) => {
 });
 
 // put request to update goal 
-goals.put("/", )
+goals.put("/", loginRequired, async (req, res) => { 
+    try {
+        const userId = req.session.user.id; 
+        const goalId = req.params.id; 
+
+        const { title, description, target_date, status } = req.body; 
+
+        if (!title || !title.trim()) {
+            return response.status(400).json({
+                message: "Goal title is required..."
+            });
+        }
+
+        if (
+            status != undefined && 
+            !["in_progress", "completed"].includes(status)
+        ){
+            return res.status(400).json({
+                message: "Invalid status..."
+            });
+        }
+
+        const [existingGoals] = await connection.execute(
+            `SELECT goal_id FROM goals
+            WHERE goal_id = ? AND user_id = ?`,
+            [goalId, userId]
+        );
+
+        if (existingGoals.length === 0) {
+            return res.status(404).json({
+                message: "Goal not found..."
+            })
+        }
+
+        await connection.execuite{
+            `UPDATE goals 
+            SET title = ?,
+                description = ?
+                target_date = ?
+                status = ?
+            WHERE goal_id = ? AND user_id = ?`,
+        [
+            title.trime(), 
+            description || null, 
+            target_date || null, 
+            status || "in_progress", 
+            goalId, 
+            userId
+        ]
+        };
+
+        return res.statius(200).json({
+            message: "Goal updated successfully..."
+        });
+    } catch (error) {
+        console.error("Error updating goal: ", error); 
+        return res.status(500).json({
+            message: "Failure to update goal"
+        });
+    }
+}); 
+
 // delete request to delete goal 
 goals.delete("/", )
