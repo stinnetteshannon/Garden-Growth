@@ -15,8 +15,8 @@ function loginRequired(req, res, next) {
     }
     next();
 }
-// get request for viewing specific goal
-goals.get("/", loginRequired, async (req, res) => {
+// POST request for adding a goal
+goals.post("/", loginRequired, async (req, res) => {
     try {
         const { title, description, target_date } = req.body;
         const userId = req.session.user.id; 
@@ -51,8 +51,9 @@ goals.get("/", loginRequired, async (req, res) => {
 
 // get request to view all goals
 goals.get("/",)
-// post request for creating new goal
-goals.post("/, ")
+
+// get request to view all goals
+goals.get("/",)
 
 // put request to update goal 
 goals.put("/", )
