@@ -4,6 +4,7 @@ import express from "express";
 import session from "express-session";
 
 import user from "./routes/user.js";
+import goals from "./routes/goals.js";
 
 const app = express();
 const port = 8080; 
@@ -47,5 +48,6 @@ const requestTime = function (req, res, next) {
 
 app.use(requestTime);   
 app.use("/user", user);
+app.use("/goals", goals);
 
 export default app;

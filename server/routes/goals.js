@@ -43,7 +43,7 @@ goals.post("/", loginRequired, async (req, res) => {
     });
 } catch (error) {
     console.error("Error creating....", error); 
-    return response.status(500).json({
+    return res.status(500).json({
         message: "Failure to create goal..."
     });
 }
@@ -71,7 +71,7 @@ goals.get("/",  loginRequired, async (req, res) => {
     });
 
 // get request to view a a specific goal
-goals.get("/: id", loginRequired, async (req, res) => {
+goals.get("/:id", loginRequired, async (req, res) => {
     try {
         const userId = req.session.user.id; 
         const goalId = req.params.id; 
@@ -105,7 +105,7 @@ goals.put("/", loginRequired, async (req, res) => {
         const { title, description, target_date, status } = req.body; 
 
         if (!title || !title.trim()) {
-            return response.status(400).json({
+            return res.status(400).json({
                 message: "Goal title is required..."
             });
         }
@@ -131,7 +131,7 @@ goals.put("/", loginRequired, async (req, res) => {
             })
         }
 
-        await connection.execuite{
+        await connection.execute(
             `UPDATE goals 
             SET title = ?,
                 description = ?
@@ -146,7 +146,7 @@ goals.put("/", loginRequired, async (req, res) => {
             goalId, 
             userId
         ]
-        };
+    );
 
         return res.statius(200).json({
             message: "Goal updated successfully..."
@@ -160,7 +160,7 @@ goals.put("/", loginRequired, async (req, res) => {
 }); 
 
 // delete request to delete goal 
-goals.delete("/: id", loginRequired, async (req, res) => { 
+goals.delete("/:id", loginRequired, async (req, res) => { 
     try {
         const userId = req.session.user.id; 
         const goalId = req.params.id; 
@@ -183,7 +183,9 @@ goals.delete("/: id", loginRequired, async (req, res) => {
     } catch (error) {
         console.error("Error deleting: ", error); 
         return res.status(500).json({
-            message: "Failed ot delete goal..."
+            message: "Failed to delete goal..."
         });
     }
 });
+
+export default goals;
