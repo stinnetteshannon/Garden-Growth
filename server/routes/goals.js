@@ -160,4 +160,30 @@ goals.put("/", loginRequired, async (req, res) => {
 }); 
 
 // delete request to delete goal 
-goals.delete("/", )
+goals.delete("/: id", loginRequired, async (req, res) => { 
+    try {
+        const userId = req.session.user.id; 
+        const goalId = req.params.id; 
+
+        const [result] = await connection.execute(
+            `DELETE FROM goals
+            WHERE goal_id = ? AND user_id = ?`
+            [goalId, userId]
+        );
+
+        if (result.affectedRows === 0){
+            return res.status(404).json({
+                message: "Goal not found..."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Goal deleted successfully..."
+        });
+    } catch (error) {
+        console.error("Error deleting: ", error); 
+        return res.status(500).json({
+            message: "Failed ot delete goal..."
+        });
+    }
+});
