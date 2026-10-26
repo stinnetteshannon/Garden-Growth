@@ -97,7 +97,7 @@ goals.get("/:id", loginRequired, async (req, res) => {
 });
 
 // put request to update goal 
-goals.put("/", loginRequired, async (req, res) => { 
+goals.put("/:id", loginRequired, async (req, res) => { 
     try {
         const userId = req.session.user.id; 
         const goalId = req.params.id; 
@@ -134,12 +134,12 @@ goals.put("/", loginRequired, async (req, res) => {
         await connection.execute(
             `UPDATE goals 
             SET title = ?,
-                description = ?
-                target_date = ?
+                description = ?,
+                target_date = ?,
                 status = ?
             WHERE goal_id = ? AND user_id = ?`,
         [
-            title.trime(), 
+            title.trim(), 
             description || null, 
             target_date || null, 
             status || "in_progress", 
@@ -148,7 +148,7 @@ goals.put("/", loginRequired, async (req, res) => {
         ]
     );
 
-        return res.statius(200).json({
+        return res.status(200).json({
             message: "Goal updated successfully..."
         });
     } catch (error) {
@@ -167,7 +167,7 @@ goals.delete("/:id", loginRequired, async (req, res) => {
 
         const [result] = await connection.execute(
             `DELETE FROM goals
-            WHERE goal_id = ? AND user_id = ?`
+            WHERE goal_id = ? AND user_id = ?`,
             [goalId, userId]
         );
 
