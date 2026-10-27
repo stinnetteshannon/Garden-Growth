@@ -1,4 +1,5 @@
-// goals page where all goals are displayed for the user 
+
+ // goals page where all goals are displayed for the user 
 // able to click on specific goals 
 // create button for goals 
 // edit button for existing goals 
@@ -16,7 +17,7 @@ function Goals() {
     // creating goal variables
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [targetDate, setTargetDate] = useState("");
+    const [goalDate, setTargetDate] = useState("");
     // editing and viewing goals variables
     const [editingId, setEditingId] = useState(null);
     const [selectedGoal, setSelectedGoal] = useState(null);
@@ -67,9 +68,9 @@ function Goals() {
             (goal) => goal.goal_id === editingId
         );
         const goalData = {
-            title: title.trim(),
+            goal_name: title.trim(),
             description: description.trim(),
-            target_date: targetDate || null,
+            goal_date: goalDate || null,
             status: existingGoal?.status || "in_progress",
         };
         try {
@@ -108,11 +109,11 @@ function Goals() {
     //goals saved info
     function handleEdit(goal) {
         setEditingId(goal.goal_id);
-        setTitle(goal.title);
+        setTitle(goal.goal_name);
         setDescription(goal.description || "");
         setTargetDate(
-            goal.target_date
-                ? String(goal.target_date).slice(0, 10)
+            goal.goal_date
+                ? String(goal.goal_date).slice(0, 10)
                 : ""
         );
 
@@ -178,10 +179,10 @@ function Goals() {
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
-                        title: goal.title,
+                        goal_name: goal.goal_name,
                         description: goal.description || "",
-                        target_date: goal.target_date
-                            ? String(goal.target_date).slice(0, 10)
+                        goal_date: goal.goal_date
+                            ? String(goal.goal_date).slice(0, 10)
                             : null,
                         status: "completed",
                     }),
@@ -221,8 +222,158 @@ function Goals() {
 
     return (
     <main className="goals-page">
-        <h1>Garden Goals!</h1>
+        <header className="goals-header">
+             <h1>Garden Goals!</h1>
         <p>What's Been Planted so Far...</p>
+
+        <button 
+            type="button"
+            onClick={loadGoals}
+            disabled={loading}
+            >
+                {loading ? "Loading Goals..." : "Load Goals"}
+            </button>
+        </header>
+        {error && <p role="alert">{error}</p>}
+        {message && <p role="status">{message}</p>}
+
+        <section>
+            <h2>{editingId ? "Edit Goal" : "Create a New Goal"}</h2>
+        <form onSubmit={handleSubmit}>
+            <label htmlFor="title">Goal Title *</label>
+            <input
+                id="title"
+                type="text"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                maxLength={150}
+                required
+            />       
+        <label htmlFor="description">Description</label>
+                <textarea
+                    id="description"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                />
+                <label htmlFor="targetDate">Target Date</label>
+                <input
+                    id="targetDate"
+                    type="date"
+                    value={goalDate}
+                    onChange={(event) => setTargetDate(event.target.value)}
+                />
+                <button type="submit">
+                    {editingId ? "Save Changes" : "Create Goal"}
+                </button>
+
+                {editingId && (
+                    <button type="button" onClick={resetGoal}>
+                        Cancel Edit
+                    </button>
+                )}
+            </form>
+        </section>
+        <section>
+            <h2>Goals In Progress ({progressGoals.length})</h2>
+
+            {progressGoals.length === 0 ? (
+                <p>Looks like your current garden is empty... Create a new goal!</p>
+            ) : (
+                progressGoals.map((goal) => (
+                    <article key={goal.goal_id}>
+                        <h3>{goal.goal_name}</h3>
+                        <p>{goal.description || "No description added..."}</p>
+
+                        <button
+                            type="button"
+                            onClick={() => setSelectedGoal(goal)}
+                        >
+                        View Goal
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleEdit(goal)}
+                        >
+                        Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleCompletedGoal(goal)}
+                        >
+                        Mark Completed
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleDelete(goal.goal_id)}
+                        >
+                        Delete
+                        </button>
+                    </article>
+                ))
+            )}
+            </section>
+        <section>
+            <h2>Completed Goals ({completedGoals.length})</h2>
+
+            {completedGoals.length === 0 ? (
+                <p>Completed Goals!</p>
+            ) : (
+                completedGoals.map((goal) => (
+                    <article key={goal.goal_id}>
+                        <h3> 🌸{goal.goal_name}</h3>
+                        <p>Status: Completed!</p>
+
+                        <button
+                            type="button"
+                            onClick={() => setSelectedGoal(goal)}
+                        >
+                        View History
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleEdit(goal)}
+                        >
+                        Edit
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => handleDelete(goal.goal_id)}
+                        >
+                        Delete
+                        </button>
+                    </article>
+                ))
+            )}
+        </section>  
+         {selectedGoal && (
+            <section>
+                <h2>Goal Details</h2>
+                <h3>{selectedGoal.goal_name}</h3>
+
+                <p>
+                    {selectedGoal.description || "No description added."}
+                </p>
+                <p>
+                    Status: {selectedGoal.status === "completed"
+                        ? "Completed"
+                        : "In Progress"}
+                </p>
+                <p>
+                Tracking
+                </p>
+                <button
+                    type="button"
+                    onClick={() => setSelectedGoal(null)}
+                >
+                Close
+                </button>
+            </section>
+        )}  
     </main>
 );
 }

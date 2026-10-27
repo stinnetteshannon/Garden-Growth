@@ -84,8 +84,8 @@ export default function Dashboard() {
                     alignItems: "center",
                 }}
             >
-                <h2>Dashboard</h2>
-
+                <h2>Welcome to The Garden</h2>
+<div>
                 <button
                     onClick={handleLogout}
                     style={{
@@ -95,8 +95,19 @@ export default function Dashboard() {
                 >
                     Logout
                 </button>
+                    <button
+                   type="button"
+                    onClick={() => navigate("/goals")}
+                    style={{
+                        padding: "10px 14px",
+                        cursor: "pointer",
+                        marginRight: "10px",
+                        }}
+                    >
+                    My goals
+                </button>
             </div>
-
+</div>
             <div
                 style={{
                     padding: 16,

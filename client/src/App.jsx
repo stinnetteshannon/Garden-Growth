@@ -7,6 +7,8 @@ import VerifyEmail from "./verifyOtp.jsx";
 import VerifyLogin from "./verifyLogin.jsx"; 
 import Dashboard from "./dashboard.jsx";
 import Error from "./error.jsx";
+import Goals from "./goals.jsx"; 
+
 
 function App() {
   return (
@@ -18,6 +20,7 @@ function App() {
       <Route path ="/verify-login" element={<VerifyLogin/>}/>
       <Route path = "/dashboard" element ={<Dashboard/>}/>
       <Route path ="/error" element={<Error/>}/>
+      <Route path = "/goals" element={<Goals/>}/>
     </Routes>
   );
 }

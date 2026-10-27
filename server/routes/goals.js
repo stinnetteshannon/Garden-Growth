@@ -18,22 +18,22 @@ function loginRequired(req, res, next) {
 // POST request for adding a goal
 goals.post("/", loginRequired, async (req, res) => {
     try {
-        const { title, description, target_date } = req.body;
+        const { goal_name, description, goal_date } = req.body;
         const userId = req.session.user.id; 
 
-        if (!title || !title.trim()) {
+        if (!goal_name || !goal_name.trim()) {
             return res.status(400).json({
                 message: "Title is required."
             });
         }
     const [result] = await connection.execute(
-        `INSERT INTO goals (user_id, title, description, target_date) 
+        `INSERT INTO goals (user_id, goal_name, description, goal_date) 
         VALUES (?, ?, ?, ?)`,
         [
             userId,
-            title.trim(), 
+            goal_name.trim(), 
             description || null, 
-            target_date || null
+            goal_date || null
         ]
     );
 
@@ -102,9 +102,9 @@ goals.put("/:id", loginRequired, async (req, res) => {
         const userId = req.session.user.id; 
         const goalId = req.params.id; 
 
-        const { title, description, target_date, status } = req.body; 
+        const { goal_name, description, goal_date, status } = req.body; 
 
-        if (!title || !title.trim()) {
+        if (!goal_name || !goal_name.trim()) {
             return res.status(400).json({
                 message: "Goal title is required..."
             });
@@ -131,22 +131,30 @@ goals.put("/:id", loginRequired, async (req, res) => {
             })
         }
 
-        await connection.execute(
-            `UPDATE goals 
-            SET title = ?,
-                description = ?,
-                target_date = ?,
-                status = ?
-            WHERE goal_id = ? AND user_id = ?`,
-        [
-            title.trim(), 
-            description || null, 
-            target_date || null, 
-            status || "in_progress", 
-            goalId, 
-            userId
-        ]
-    );
+     const [currentGoals] = await connection.execute(
+    `SELECT status FROM goals
+     WHERE goal_id = ? AND user_id = ?`,
+    [goalId, userId]
+);
+
+    const updatedStatus = status ?? currentGoals[0].status;
+
+    await connection.execute(
+        `UPDATE goals
+         SET goal_name = ?,
+         description = ?,
+         goal_date = ?,
+         status = ?
+         WHERE goal_id = ? AND user_id = ?`,
+    [
+        goal_name.trim(),
+        description || null,
+        goal_date || null,
+        updatedStatus,
+        goalId,
+        userId
+    ]
+);
 
         return res.status(200).json({
             message: "Goal updated successfully..."
