@@ -213,7 +213,6 @@ function Goals() {
         setHistory([]);
         setHistoryLoading(true);
         setError("");
-        setMessage("");
 
         try {
             const response = await fetch(
@@ -357,7 +356,7 @@ function Goals() {
 
                         <button
                             type="button"
-                            onClick={() => setSelectedGoal(goal)}
+                            onClick={() => handleViewHistory(goal)}
                         >
                         View Goal
                         </button>
@@ -399,7 +398,7 @@ function Goals() {
 
                         <button
                             type="button"
-                            onClick={() => setSelectedGoal(goal)}
+                            onClick={() => handleViewHistory(goal)}
                         >
                         View History
                         </button>
@@ -421,30 +420,84 @@ function Goals() {
                 ))
             )}
         </section>  
-         {selectedGoal && (
-            <section>
-                <h2>Goal Details</h2>
-                <h3>{selectedGoal.goal_name}</h3>
+        {selectedGoal && (
+    <section>
+        <h2>
+            {selectedGoal.status === "completed"
+                ? "Goal History"
+                : "Goal Details"}
+        </h2>
 
-                <p>
-                    {selectedGoal.description || "No description added."}
-                </p>
-                <p>
-                    Status: {selectedGoal.status === "completed"
-                        ? "Completed"
-                        : "In Progress"}
-                </p>
-                <p>
-                Tracking
-                </p>
-                <button
-                    type="button"
-                    onClick={() => setSelectedGoal(null)}
-                >
-                Close
-                </button>
-            </section>
-        )}  
+        <h3>{selectedGoal.goal_name}</h3>
+
+        <p>
+            {selectedGoal.description || "No description added."}
+        </p>
+
+        <p>
+            Status: {selectedGoal.status === "completed"
+                ? "Completed"
+                : "In Progress"}
+        </p>
+
+        <h3>Add a Progress Update</h3>
+
+        <form onSubmit={handleAddUpdate}>
+            <label htmlFor="updateDate">Update Date</label>
+            <input
+                id="updateDate"
+                type="date"
+                value={updateDate}
+                onChange={(event) => setUpdateDate(event.target.value)}
+                required
+            />
+
+            <label htmlFor="comment">Progress Comment</label>
+            <textarea
+                id="comment"
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder="How is your progress going?"
+                required
+            />
+
+            <button type="submit">Save Update</button>
+        </form>
+
+        <h3>Previous Updates</h3>
+
+        {historyLoading ? (
+            <p>Loading history...</p>
+        ) : history.length === 0 ? (
+            <p>No tracking updates yet.</p>
+        ) : (
+            history.map((update) => (
+                <article key={update.tracking_id}>
+                    <p>
+                        <strong>Date:</strong>{" "}
+                        {String(update.update_date).slice(0, 10)}
+                    </p>
+
+                    <p>
+                        <strong>Comment:</strong> {update.comment}
+                    </p>
+                </article>
+            ))
+        )}
+
+        <button
+            type="button"
+            onClick={() => {
+                setSelectedGoal(null);
+                setHistory([]);
+                setError("");
+                setMessage("");
+            }}
+        >
+            Close
+        </button>
+    </section>
+)}
     </main>
 );
 }
