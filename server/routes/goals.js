@@ -196,4 +196,49 @@ goals.delete("/:id", loginRequired, async (req, res) => {
     }
 });
 
+// post request for tracking updates 
+goals.post("/:goalId/tracking", loginRequired, async (req, res) => {
+    try {
+        const userId = req.session.user.id; 
+        const goalId = req.params.goalId; 
+        const { update_date, comment } = req.body; 
+
+        if (!update_date || !comment || !comment.trim()){
+            return res.status(400).json({
+                message: "Update comment and date are needed..."
+            });
+        }
+
+        const [existingGoals] = await connection.execute(
+            `SELECT goal_id FROM goals 
+            WHERE goal_id = ? AND user_id = ?`,
+            [goalId, userId]
+        );
+
+        if (existingGoals.length === 0) {
+            return res.status(404).json({
+                message: "Goal not found..."
+            });
+        }
+
+        const [result] = await connection.execute(
+            `INSERT INTO tracking
+             (goal_id, user_id, update_date, comment)
+             VALUES (?, ?, ?, ?)`,
+            [goalId, userId, update_date, comment.trim()]
+        );
+
+        return res.status(201).json({
+            message: "Update saved successfully!",
+            tracking_id: result.insertId
+        });
+    } catch (error) {
+        console.error("Error saving update:", error);
+        return res.status(500).json({
+            message: "Failed to save update...."
+        });
+    }
+}); 
+    
+
 export default goals;
