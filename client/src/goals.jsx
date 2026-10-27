@@ -21,6 +21,11 @@ function Goals() {
     // editing and viewing goals variables
     const [editingId, setEditingId] = useState(null);
     const [selectedGoal, setSelectedGoal] = useState(null);
+    // tracking 
+    const [history, setHistory] = useState([]);
+    const [updateDate, setUpdateDate] = useState("");
+    const [comment, setComment] = useState("");
+    const [historyLoading, setHistoryLoading] = useState(false);
     // load saved goals in
     async function loadGoals() {
         setLoading(true);
@@ -202,7 +207,73 @@ function Goals() {
             setError(err.message || "Unable to complete goal.");
         }
     }
+    // load history for a goal to view 
+      async function handleViewHistory(goal) {
+        setSelectedGoal(goal);
+        setHistory([]);
+        setHistoryLoading(true);
+        setError("");
+        setMessage("");
 
+        try {
+            const response = await fetch(
+                `http://localhost:8080/goals/${goal.goal_id}/history`,
+                {
+                    credentials: "include",
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to load history.");
+            }
+
+            setHistory(data);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setHistoryLoading(false);
+        }
+    }
+
+    // save a tracking update
+    async function handleAddUpdate(event) {
+        event.preventDefault();
+        setError("");
+        setMessage("");
+
+        try {
+            const response = await fetch(
+                `http://localhost:8080/goals/${selectedGoal.goal_id}/updates`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        update_date: updateDate,
+                        comment: comment.trim(),
+                    }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to save update.");
+            }
+
+            setMessage("Tracking update saved successfully!");
+            setUpdateDate("");
+            setComment("");
+
+            await handleViewHistory(selectedGoal);
+        } catch (err) {
+            setError(err.message);
+        }
+    }
     // cancel edit
     function resetGoal() {
         setTitle("");

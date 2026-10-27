@@ -196,7 +196,7 @@ goals.delete("/:id", loginRequired, async (req, res) => {
 });
 
 // post request for tracking updates 
-goals.post("/:goalId/tracking", loginRequired, async (req, res) => {
+goals.post("/:goalId/updates", loginRequired, async (req, res) => {
     try {
         const userId = req.session.user.id; 
         const goalId = req.params.goalId; 
