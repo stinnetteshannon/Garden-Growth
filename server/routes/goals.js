@@ -118,7 +118,6 @@ goals.put("/:id", loginRequired, async (req, res) => {
                 message: "Invalid status..."
             });
         }
-
         const [existingGoals] = await connection.execute(
             `SELECT goal_id FROM goals
             WHERE goal_id = ? AND user_id = ?`,
@@ -239,6 +238,39 @@ goals.post("/:goalId/tracking", loginRequired, async (req, res) => {
         });
     }
 }); 
-    
+
+// get reqest to view tracking history 
+goals.get("/:goalId/history", loginRequired, async (req, res) => {
+    try {
+        const userId = req.session.user.id; 
+        const goalId = req.params.goalId; 
+
+        const [existingGoals] = await connection.execute(
+            `SELECT goal_id FROM goals
+             WHERE goal_id = ? AND user_id = ?`,
+            [goalId, userId]
+        );
+
+        if (existingGoals.length === 0) {
+            return res.status(404).json({
+                message: "Goal not found..."
+            });
+        }
+        const [rows] = await connection.execute(
+            `SELECT tracking_id, goal_id, update_date, comment, created_at
+             FROM tracking
+             WHERE goal_id = ? AND user_id = ?
+             ORDER BY update_date DESC, created_at DESC`,
+            [goalId, userId]
+        );
+
+        return res.status(200).json(rows);
+    } catch (error) {
+        console.error("Error fetching tracking history:", error);
+        return res.status(500).json({
+            message: "Failed to fetch tracking history..."
+        });
+    }
+});
 
 export default goals;
