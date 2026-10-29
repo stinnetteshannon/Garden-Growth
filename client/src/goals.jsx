@@ -28,16 +28,18 @@ function Goals() {
     const [comment, setComment] = useState("");
     const [historyLoading, setHistoryLoading] = useState(false);
 
-    // load saved goals in
+    // load saved goals in from backend
     async function loadGoals() {
         setLoading(true);
         setError("");
 
         try {
+            // sends GET request to backend
             const response = await fetch("http://localhost:8080/goals", {
-                credentials: "include",
+                credentials: "include", // cookies
             });
 
+            // check if server returned success, if not error
             if (!response.ok) {
                 throw new Error(
                     response.status === 401
@@ -45,9 +47,11 @@ function Goals() {
                         : "Unable to load goals."
                 );
             }
+            // convert into javascript 
             const data = await response.json();
             setGoals(data);
 
+            // updating goal-- tracking
             if (selectedGoal) {
                 const updatedGoal = data.find(
                     (goal) => goal.goal_id === selectedGoal.goal_id
@@ -61,33 +65,37 @@ function Goals() {
             setLoading(false);
         }
     }
-// create goal/update
+// create goal/editing goals
     async function handleSubmit(event) {
         event.preventDefault();
         setError("");
         setMessage("");
 
+        // needs a title
         if (!title.trim()) {
             setError("Please enter a goal title.");
             return;
         }
+        // finding goalID
         const existingGoal = goals.find(
             (goal) => goal.goal_id === editingId
         );
+        // goal info
         const goalData = {
             goal_name: title.trim(),
             description: description.trim(),
             goal_date: goalDate || null,
             status: existingGoal?.status || "in_progress",
         };
+        // create or edit request
         try {
             const url = editingId
                 ? `http://localhost:8080/goals/${editingId}`
                 : "http://localhost:8080/goals";
-
+// sends request to backend, PUT or POST depending if editing or creating
             const response = await fetch(url, {
                 method: editingId ? "PUT" : "POST",
-                credentials: "include",
+                credentials: "include", // cookies
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -95,7 +103,7 @@ function Goals() {
             });
 
             const data = await response.json();
-
+// if request fails, error
             if (!response.ok) {
                 throw new Error(data.message || "Unable to save goal.");
             }
@@ -143,6 +151,7 @@ function Goals() {
         setError("");
         setMessage("");
 
+        // DELETE request from backend to delete goal
         try {
             const response = await fetch(
                 `http://localhost:8080/goals/${goalId}`,
@@ -152,7 +161,7 @@ function Goals() {
                 }
             );
             const data = await response.json();
-
+// if no success, error
             if (!response.ok) {
                 throw new Error(data.message || "Unable to delete goal.");
             }
@@ -175,7 +184,7 @@ function Goals() {
     async function handleCompletedGoal(goal) {
         setError("");
         setMessage("");
-
+// PUT request to backend 
         try {
             const response = await fetch(
                 `http://localhost:8080/goals/${goal.goal_id}`,
@@ -209,7 +218,7 @@ function Goals() {
             setError(err.message || "Unable to complete goal.");
         }
     }
-    // load history for a goal to view 
+    // view history of a goal
     
         async function handleViewHistory(goal) {
         setSelectedGoal(goal);
@@ -217,7 +226,7 @@ function Goals() {
         setHistoryLoading(true);
         setError("");
         setMessage("");
-
+// sends GET request to backend
         try {
             const response = await fetch(
                 `http://localhost:8080/goals/${goal.goal_id}/history`,
@@ -241,12 +250,12 @@ function Goals() {
     }
 
 
-    // save a tracking update
+    // save a update
     async function handleAddUpdate(event) {
         event.preventDefault();
         setError("");
         setMessage("");
-
+// sends POST request to backend
         try {
             const response = await fetch(
                 `http://localhost:8080/goals/${selectedGoal.goal_id}/updates`,
