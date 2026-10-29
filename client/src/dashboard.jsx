@@ -12,6 +12,8 @@ export default function Dashboard() {
     // tracks loading
     const [loading, setLoading] = useState(true);
 
+    const [goals, setGoals] = useState([]); 
+    const [goalsLoading, setGoalsLoading] = useState(true);
 
     // sends a GET request to backend to check user's info
     useEffect(() => {
@@ -34,6 +36,24 @@ export default function Dashboard() {
         
                 // stores verified authenticated user's information in react state
                 setUser(data.data);
+
+                const goalsResponse = await fetch(
+                    "http://localhost:8080/goals", 
+                    {
+                        method: "GET", 
+                        credentials: "include",
+                    }
+                );
+
+                if (goalsResponse.ok) {
+                    const goalsData = await goalsResponse.json(); 
+
+                    setGoals(
+                        goalsData.filter(
+                            (goal) => goal.status === "in_progress"
+                        )
+                    );
+                }
 
             } catch (error) {
                 console.error("Auth check failed:", error);
@@ -95,17 +115,6 @@ export default function Dashboard() {
                 >
                     Logout
                 </button>
-                    <button
-                   type="button"
-                    onClick={() => navigate("/goals")}
-                    style={{
-                        padding: "10px 14px",
-                        cursor: "pointer",
-                        marginRight: "10px",
-                        }}
-                    >
-                    My goals
-                </button>
             </div>
 </div>
             <div
@@ -133,6 +142,36 @@ export default function Dashboard() {
                     <strong>Email</strong>
                     <span>{user.email}</span>
                 </div>
+
+         <aside className="goals-sidebar">
+              <h3>My Garden</h3>
+
+              {goalsLoading ? (
+                    <p>Loading goals...</p>
+                 ) : goals.length === 0 ? (
+                    <p>No in-progress goals yet.</p>
+              ) : (
+                   goals.map((goal) => (
+            <div className="sidebar-goal" key={goal.goal_id}>
+                <h4>{goal.goal_name}</h4>
+                <span>In Progress</span>
+                <button
+                    type="button"
+                    onClick={() => navigate("/goals")}
+                >
+                    View Goal
+                </button>
+            </div>
+        ))
+    )}
+
+                <button
+                   type="button"
+                    onClick={() => navigate("/goals")}
+              >
+                  View All Goals
+               </button>
+            </aside>
             </div>
         </div>
         </div>

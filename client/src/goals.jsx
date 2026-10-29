@@ -310,7 +310,7 @@ function Goals() {
         <section>
             <h2>{editingId ? "Edit Goal" : "Create a New Goal"}</h2>
         <form onSubmit={handleSubmit}>
-            <label htmlFor="title">Goal Title *</label>
+            <label htmlFor="title">Goal Title </label>
             <input
                 id="title"
                 type="text"
@@ -440,6 +440,8 @@ function Goals() {
                 : "In Progress"}
         </p>
 
+        {selectedGoal.status !== "completed" && (
+    <>
         <h3>Add a Progress Update</h3>
 
         <form onSubmit={handleAddUpdate}>
@@ -463,6 +465,8 @@ function Goals() {
 
             <button type="submit">Save Update</button>
         </form>
+    </>
+)}
 
         <h3>Previous Updates</h3>
 
