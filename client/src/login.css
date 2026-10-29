@@ -355,8 +355,174 @@
     color: darkgreen;
 }
 
-.sidebar-goal button,
 .goals-sidebar > button {
+    padding: 12px 20px;
+    font-size: 15px;
     width: 100%;
-    margin-top: 10px;
+    margin-top: 12px;
 }
+
+.goals-sidebar h3 {
+    text-align: center;
+}
+.dashboard-layout.sidebar-only {
+    grid-template-columns: 300px;
+    justify-content: center;
+}
+
+.goals-page {
+    min-height: 100vh;
+    padding: 35px;
+    background: #f4f9f1;
+    color: #234d20;
+    box-sizing: border-box;
+}
+
+.goals-page h1 {
+    text-align: center;
+    color: #245c2a;
+    margin-bottom: 10px;
+}
+
+.goals-page > p {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.goals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.goal-card {
+    width: 100%;
+    padding: 22px;
+    background: white;
+    border: 1px solid white;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(35, 77, 32, 0.08);
+    box-sizing: border-box;
+}
+
+.goal-card h3 {
+    color: gray;
+    margin: 0 0 12px;
+    font-size: 21px;
+}
+
+.goal-card p {
+    color: #4b6048;
+    line-height: 1.5;
+    margin: 8px 0;
+}
+
+.goal-card button {
+    padding: 9px 14px;
+    margin: 10px 8px 0 0;
+    border: none;
+    border-radius: 8px;
+    background: green;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.goal-card button:hover {
+    background: green;
+}
+
+/* Main page */
+.goals-page {
+    min-height: 100vh;
+    padding: 35px 20px;
+    background: white;
+    color: green;
+    box-sizing: border-box;
+}
+
+/* Center the heading */
+.goals-header {
+    max-width: 750px;
+    margin: 0 auto 30px;
+    text-align: center;
+}
+
+.goals-header h1 {
+    color: #285b32;
+    font-size: 34px;
+}
+
+/* Stack sections vertically */
+.goals-page > section {
+    max-width: 750px;
+    margin: 0 auto 25px;
+    padding: 24px;
+    background: white;
+    border: 1px solid white;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(40, 91, 50, 0.08);
+    box-sizing: border-box;
+}
+
+.goals-page section h2 {
+    color: #285b32;
+    margin-top: 0;
+}
+
+/* Individual goal cards */
+.goal-card {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 20px;
+    background: white;
+    border: 1px solid white;
+    border-radius: 12px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.goal-card h3 {
+    color: green;
+    margin-top: 0;
+}
+
+.goal-card p {
+    color: gray;
+    line-height: 1.6;
+}
+
+/* Form fields */
+.goals-page input,
+.goals-page textarea {
+    display: block;
+    width: 100%;
+    margin: 8px 0 18px;
+    padding: 11px;
+    border: 1px solid white;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.goals-page textarea {
+    min-height: 90px;
+}
+
+.goals-page button {
+    padding: 10px 15px;
+    margin: 6px 8px 6px 0;
+    border: none;
+    border-radius: 8px;
+    background: green;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.goals-page button:hover {
+    background: green;
+}
+

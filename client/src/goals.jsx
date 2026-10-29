@@ -6,7 +6,8 @@
 // delete goals button
 // completed goals button and history for when tracking is enabled
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "./goals.css";
 
 function Goals() {
@@ -26,6 +27,7 @@ function Goals() {
     const [updateDate, setUpdateDate] = useState("");
     const [comment, setComment] = useState("");
     const [historyLoading, setHistoryLoading] = useState(false);
+
     // load saved goals in
     async function loadGoals() {
         setLoading(true);
@@ -208,11 +210,13 @@ function Goals() {
         }
     }
     // load history for a goal to view 
-      async function handleViewHistory(goal) {
+    
+        async function handleViewHistory(goal) {
         setSelectedGoal(goal);
         setHistory([]);
         setHistoryLoading(true);
         setError("");
+        setMessage("");
 
         try {
             const response = await fetch(
@@ -225,16 +229,17 @@ function Goals() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Unable to load history.");
+                throw new Error(data.message || "Unable to load goal history.");
             }
 
-            setHistory(data);
+            setHistory(Array.isArray(data) ? data : []);
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Unable to load goal history.");
         } finally {
             setHistoryLoading(false);
         }
     }
+
 
     // save a tracking update
     async function handleAddUpdate(event) {
@@ -343,24 +348,28 @@ function Goals() {
                 )}
             </form>
         </section>
-        <section>
-            <h2>Goals In Progress ({progressGoals.length})</h2>
+        <section className="goals-section">
+             <h2>Goals In Progress ({progressGoals.length})</h2>
 
             {progressGoals.length === 0 ? (
                 <p>Looks like your current garden is empty... Create a new goal!</p>
             ) : (
                 progressGoals.map((goal) => (
-                    <article key={goal.goal_id}>
+                    <article className="goal-card" key={goal.goal_id}>
                         <h3>{goal.goal_name}</h3>
                         <p>{goal.description || "No description added..."}</p>
 
-                        <button
-                            type="button"
-                            onClick={() => handleViewHistory(goal)}
+                        <p>
+                        Target Date: {goal.goal_date
+                        ? String(goal.goal_date).slice(0, 10)
+                        : "No target date set"}
+                        </p>
+                    <button
+                        type="button"
+                        onClick={() => handleViewHistory(goal)}
                         >
-                        View Goal
+                              View Goal
                         </button>
-
                         <button
                             type="button"
                             onClick={() => handleEdit(goal)}
@@ -385,41 +394,39 @@ function Goals() {
                 ))
             )}
             </section>
-        <section>
-            <h2>Completed Goals ({completedGoals.length})</h2>
+               <section className="goals-section">
+            <h2>🌸 Completed Goals ({completedGoals.length})</h2>
 
             {completedGoals.length === 0 ? (
                 <p>Completed Goals!</p>
             ) : (
                 completedGoals.map((goal) => (
-                    <article key={goal.goal_id}>
-                        <h3> 🌸{goal.goal_name}</h3>
+                    <article className="goal-card" key={goal.goal_id}>
+                        <h3>🌸 {goal.goal_name}</h3>
                         <p>Status: Completed!</p>
 
+                    <p>
+                    Target Date: {goal.goal_date
+                    ? String(goal.goal_date).slice(0, 10)
+                    : "No target date set"}
+                    </p>
                         <button
                             type="button"
                             onClick={() => handleViewHistory(goal)}
                         >
-                        View History
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => handleEdit(goal)}
-                        >
-                        Edit
+                            View History
                         </button>
 
                         <button
                             type="button"
                             onClick={() => handleDelete(goal.goal_id)}
                         >
-                        Delete
+                            Delete
                         </button>
                     </article>
                 ))
             )}
-        </section>  
+        </section>
         {selectedGoal && (
     <section>
         <h2>

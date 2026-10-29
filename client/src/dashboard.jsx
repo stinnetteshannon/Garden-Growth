@@ -11,10 +11,10 @@ export default function Dashboard() {
 
     // tracks loading
     const [loading, setLoading] = useState(true);
-
     const [goals, setGoals] = useState([]); 
-    const [goalsLoading, setGoalsLoading] = useState(true);
 
+    // profile button
+    const [showProfile, setShowProfile] = useState(false);
     // sends a GET request to backend to check user's info
     useEffect(() => {
         async function fetchUser() {
@@ -48,11 +48,7 @@ export default function Dashboard() {
                 if (goalsResponse.ok) {
                     const goalsData = await goalsResponse.json(); 
 
-                    setGoals(
-                        goalsData.filter(
-                            (goal) => goal.status === "in_progress"
-                        )
-                    );
+                setGoals(goalsData.filter(goal => goal.status === "completed"));
                 }
 
             } catch (error) {
@@ -94,86 +90,78 @@ export default function Dashboard() {
         return null;
     }
 
-    return (
-        <div className = "dashboard">
-        <div style={{ maxWidth: 900, margin: "40px auto", padding: 20 }}>
-            <div
-                style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                }}
-            >
+return (
+    <div className="dashboard">
+        <div className="dashboard-container">
+
+            <div className="dashboard-header">
                 <h2>Welcome to The Garden</h2>
-<div>
-                <button
-                    onClick={handleLogout}
-                    style={{
-                        padding: "10px 14px",
-                        cursor: "pointer",
-                    }}
-                >
-                    Logout
-                </button>
-            </div>
-</div>
-            <div
-                style={{
-                    padding: 16,
-                    border: "1px solid #ddd",
-                    borderRadius: 10,
-                }}
-            >
-                <h3>Logged-in User Info</h3>
 
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "180px 1fr",
-                        rowGap: 10,
-                    }}
-                >
-                    <strong>First Name</strong>
-                    <span>{user.first_name}</span>
+                <div className="dashboard-buttons">
+                    <button type="button" onClick={handleLogout}>
+                        Logout
+                    </button>
 
-                    <strong>Last Name</strong>
-                    <span>{user.last_name}</span>
-
-                    <strong>Email</strong>
-                    <span>{user.email}</span>
+                    <button
+                        type="button"
+                        onClick={() => setShowProfile(!showProfile)}
+                    >
+                        My Profile
+                    </button>
                 </div>
-
-         <aside className="goals-sidebar">
-              <h3>My Garden</h3>
-
-              {goalsLoading ? (
-                    <p>Loading goals...</p>
-                 ) : goals.length === 0 ? (
-                    <p>No in-progress goals yet.</p>
-              ) : (
-                   goals.map((goal) => (
-            <div className="sidebar-goal" key={goal.goal_id}>
-                <h4>{goal.goal_name}</h4>
-                <span>In Progress</span>
-                <button
-                    type="button"
-                    onClick={() => navigate("/goals")}
-                >
-                    View Goal
-                </button>
             </div>
-        ))
-    )}
 
-                <button
-                   type="button"
-                    onClick={() => navigate("/goals")}
-              >
-                  View All Goals
-               </button>
-            </aside>
+            <div className={`dashboard-layout ${showProfile ? "" : "sidebar-only"}`}>
+
+                {showProfile && (
+                    <div className="user-card">
+                        <h3>My Profile</h3>
+
+                        <div className="user-info">
+                            <strong>First Name</strong>
+                            <span>{user.first_name}</span>
+
+                            <strong>Last Name</strong>
+                            <span>{user.last_name}</span>
+
+                            <strong>Email</strong>
+                            <span>{user.email}</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowProfile(false)}
+                        >
+                            Close Profile
+                        </button>
+                    </div>
+                )}
+
+                <aside className="goals-sidebar">
+                    <h3>Completed Goals</h3>
+
+                    {goals.length === 0 ? (
+                        <p>No completed goals yet...</p>
+                    ) : (
+                        goals.map((goal) => (
+                            <div className="sidebar-goal" key={goal.goal_id}>
+                                <h4>🌸
+                {goal.goal_name}</h4>
+                                <span className="goal-status">Completed!</span>
+                            </div>
+                        ))
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={() => navigate("/goals")}
+                    >
+                        Create More!
+                    </button>
+                </aside>
+
             </div>
         </div>
-        </div>
-    );
+    </div>
+);
 }
