@@ -156,7 +156,7 @@ return (
                         type="button"
                         onClick={() => navigate("/goals")}
                     >
-                        Create More!
+                        Create/View More!
                     </button>
                 </aside>
 
