@@ -28,6 +28,8 @@ function Goals() {
     const [comment, setComment] = useState("");
     const [historyLoading, setHistoryLoading] = useState(false);
 
+    // searching 
+    const [searchGoal, setSearchGoal] = useState("");
     // load saved goals in from backend
     async function loadGoals() {
         setLoading(true);
@@ -296,11 +298,14 @@ function Goals() {
     }
 
     //organize goals by completed or in progress
-    const progressGoals = goals.filter(
+    const filteredGoals = goals.filter((goal) =>
+        goal.goal_name.toLowerCase().includes(searchGoal.toLowerCase())
+    );
+    const progressGoals = filteredGoals.filter(
         (goal) => goal.status !== "completed"
     );
 
-    const completedGoals = goals.filter(
+    const completedGoals = filteredGoals.filter(
         (goal) => goal.status === "completed"
     );
 
@@ -320,6 +325,16 @@ function Goals() {
         </header>
         {error && <p role="alert">{error}</p>}
         {message && <p role="status">{message}</p>}
+
+        <section className = "goal-serch">
+            <h2>Search Goals</h2>
+            <input
+                type="text"
+                placeholder="Search goals..."
+                value={searchGoal}
+                onChange={(event) => setSearchGoal(event.target.value)}
+            /> 
+        </section>
 
         <section>
             <h2>{editingId ? "Edit Goal" : "Create a New Goal"}</h2>
