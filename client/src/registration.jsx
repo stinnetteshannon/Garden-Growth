@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import Field from "./Field";
 import { useNavigate } from "react-router-dom";
 
@@ -15,6 +16,9 @@ export default function Registration() {
     const [errors, setErrors] = useState({});
 
     const navigate = useNavigate();
+
+    const [captchaToken, setCaptchaToken] = useState(null);
+    const captchaRef = useRef(null);
 
     function updateField(field, value) {
         setForm((prev) => ({  ...prev, [field]: value }));
@@ -58,6 +62,13 @@ export default function Registration() {
             return;
         }
 
+        if (!captchaToken) {
+            setErrors({
+                form: "Please complete the reCAPTCHA verification.",
+            });
+            return;
+            }
+
         try {
             // send registration info to backend using POST
             const response = await fetch(
@@ -73,6 +84,7 @@ export default function Registration() {
                         last_name: form.lastName,
                         email: form.email,
                         password: form.password,
+                        recaptchaToken: captchaToken,
                     }),
                 }
             );
@@ -201,6 +213,12 @@ export default function Registration() {
                 <p className="error">{errors.form}</p>
             )}
 
+            <ReCAPTCHA
+                ref={captchaRef}
+                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                onChange={(token) => setCaptchaToken(token)}
+                onExpired={() => setCaptchaToken(null)}
+            />
             <button type="submit">
                 Sign Up
             </button>

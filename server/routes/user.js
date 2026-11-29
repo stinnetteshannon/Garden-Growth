@@ -2,6 +2,8 @@ import { Router } from "express";
 import { connection } from "../connection/connection.js";
 import { comparePassword, hashPassword } from "../utils/helper.js";
 import { sendEmail } from "../utils/sendEmail.js";
+import dotenv from "dotenv";
+dotenv.config();
 
 const user = Router();
 
@@ -63,7 +65,8 @@ user.post("/users", async (req, res) => {
             first_name,
             last_name,
             email,
-            password
+            password, 
+            recaptchaToken
         } = req.body;
 
         // makes sure fields are given
@@ -74,6 +77,48 @@ user.post("/users", async (req, res) => {
                 data: null
             });
         }
+
+        if (!recaptchaToken) {
+            return res.status(400).json({
+                status: 400,
+                message: "Please complete the CAPTCHA verification.",
+                data: null
+            });
+        }
+
+        if (!process.env.RECAPTCHA_SECRET_KEY) {
+            console.error("Missing reCAPTCHA secret key");
+
+            return res.status(500).json({
+                status: 500,
+                message: "CAPTCHA verification is not configured.",
+                data: null
+            });
+        }
+
+        const captchaResponse = await fetch(
+            "https://www.google.com/recaptcha/api/siteverify",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams({
+                    secret: process.env.RECAPTCHA_SECRET_KEY,
+                    response: recaptchaToken
+                })
+            }
+        );
+
+        const captchaResult = await captchaResponse.json();
+
+        if (!captchaResult.success) {
+            return res.status(400).json({
+                status: 400,
+                message: "CAPTCHA verification failed. Please try again.",
+                data: null
+            });
+        }        
 
         // check if another user in database has email
         const [duplicateCheck] = await connection.execute(
