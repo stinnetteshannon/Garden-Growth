@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
-import Field from "./Field";
+import Field from "./field.jsx";
 import { useNavigate } from "react-router-dom";
 import { getCsrfToken } from "./csrf.js";
 
