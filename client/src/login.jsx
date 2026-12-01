@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./login.css";
+import { getCsrfToken } from "./csrf.js";
 
 export default function Login() {
     const [userEmail, setUserEmail] = useState("");
@@ -46,42 +47,46 @@ export default function Login() {
 
         // sends login info to backend
         try {
-            const response = await fetch(
-                "http://localhost:8080/user/login",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    credentials: "include", // cookie
-                    body: JSON.stringify({
-                        email: userEmail,
-                        password: userPasswword
-                    })
-                }
-            );
+                
+        const csrfToken = await getCsrfToken();
 
-            const data = await response.json().catch(() => ({}));
-
-            // check if success or not
-            if (!response.ok) {
-                setError(data?.message || "Login failed");
-                return;
+        const response = await fetch(
+            "http://localhost:8080/user/login",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    email: userEmail,
+                    password: userPasswword
+                })
             }
+        );
 
-            // temp store email
-            localStorage.setItem("awaitingOtp", userEmail);
+        const data = await response.json().catch(() => ({}));
 
-            // goes to verify login page
-            navigate("/verify-login");
-
-        } catch (error) {
-            setError(
-                error?.message || "Something went wrong."
-            );
-        } finally {
-            setLoading(false);
+        // check if success or not
+        if (!response.ok) {
+            setError(data?.message || "Login failed");
+            return;
         }
+
+        // temp store email
+        localStorage.setItem("awaitingOtp", userEmail);
+
+        // goes to verify login page
+        navigate("/verify-login");
+
+    } catch (error) {
+        setError(
+            error?.message || "Something went wrong."
+        );
+    } finally {
+        setLoading(false);
+    }
     };
 
     return (

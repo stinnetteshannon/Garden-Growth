@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { getCsrfToken } from "./csrf.js";
 import "./login.css";
 
 //verifies email
@@ -32,13 +33,16 @@ export default function VerifyEmail() {
         }
 
         try {
+             const csrfToken = await getCsrfToken();
+
             // request verification from backend using POST
             const response = await fetch(
                 "http://localhost:8080/user/verify-email",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
                     credentials: "include", // cookie
                     body: JSON.stringify({
@@ -83,13 +87,16 @@ export default function VerifyEmail() {
         setResending(true);
 
         try {
+             const csrfToken = await getCsrfToken();
+
             // request OTP again
             const response = await fetch(
                 "http://localhost:8080/user/resend-verification",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
                     credentials: "include",
                     body: JSON.stringify({

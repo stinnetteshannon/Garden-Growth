@@ -526,3 +526,114 @@
     background: green;
 }
 
+.garden-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.garden-flower {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: transparent !important;
+    border: none;
+    color: darkgreen !important;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.garden-flower:hover {
+    background: transparent !important;
+    transform: scale(1.1);
+}
+
+.flower-emoji {
+    font-size: 45px;
+}
+
+.flower-label {
+    color: darkgreen;
+    text-decoration: none !important;
+}
+.goal-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.goal-popup-content {
+    background: #f4f9f1;
+    padding: 30px;
+    border-radius: 18px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.goal-popup-content h2 {
+    color: darkgreen;
+    margin: 20px 0;
+}
+
+.goal-popup-content p {
+    color: #3b593b;
+    margin: 12px 0;
+    line-height: 1.5;
+}
+/* Checkered garden background */
+.garden-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 12px;
+    overflow: hidden;
+
+    background-color: #e8f1dc;
+    background-image: repeating-conic-gradient(
+        #c9dfb8 0% 25%,
+        #e8f1dc 0% 50%
+    );
+    background-size: 100px 100px;
+}
+
+/* Flowers inside the garden */
+.garden-flower {
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: transparent !important;
+    border: none;
+    color: darkgreen !important;
+    cursor: pointer;
+}
+
+.garden-flower:hover {
+    transform: scale(1.08);
+}
+
+.flower-emoji {
+    font-size: 45px;
+}
+
+.flower-label {
+    color: darkgreen;
+    text-align: center;
+    text-decoration: none;
+}

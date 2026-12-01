@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./login.css";
+import { getCsrfToken } from "./csrf.js";
 // two factor verification
 export default function VerifyLogin() {
     const [otp, setOtp] = useState("");
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [resending, setResending] = useState(false);
+
 
     const navigate = useNavigate();
 
@@ -33,15 +35,18 @@ export default function VerifyLogin() {
         }
 
         try {
-            // sents one time code to backend using POST
+            const csrfToken = await getCsrfToken();
+
+            // Send verification code to backend
             const response = await fetch(
                 "http://localhost:8080/user/verify-2fa",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
-                    credentials: "include", // cookie
+                    credentials: "include",
                     body: JSON.stringify({
                         email,
                         otp: cleanedOtp,
@@ -49,21 +54,14 @@ export default function VerifyLogin() {
                 }
             );
 
-            // backend response convert to javascript
             const data = await response.json();
 
-            // if backend rejects then error
             if (!response.ok) {
-                setError(
-                    data.message || "Invalid verification code"
-                );
+                setError(data.message || "Invalid verification code");
                 return;
             }
 
-            // remove temp email after success
             localStorage.removeItem("awaitingOtp");
-
-            // send user to protected dash
             navigate("/dashboard");
 
         } catch {
@@ -84,39 +82,35 @@ export default function VerifyLogin() {
         setResending(true);
 
         try {
-            // request bakcend to generate OTp again
+            const csrfToken = await getCsrfToken();
+
+            // Request backend to generate OTP again
             const response = await fetch(
                 "http://localhost:8080/user/resend-2fa",
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
-                    credentials: "include", // cookie
+                    credentials: "include",
                     body: JSON.stringify({
                         email: email
                     })
                 }
             );
 
-            // convert to javascript
             const data = await response.json();
 
-            // if request failed
             if (!response.ok) {
-                setError(
-                    data.message || "Failed to resend 2FA code."
-                );
+                setError(data.message || "Failed to resend 2FA code.");
                 return;
             }
 
-            setMessage(
-                "A new 2FA code was sent to your email."
-            );
+            setMessage("A new 2FA code was sent to your email.");
+
         } catch {
-            setError(
-                "Something went wrong. Please try again."
-            );
+            setError("Something went wrong. Please try again.");
         } finally {
             setResending(false);
         }

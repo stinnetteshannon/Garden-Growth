@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import Field from "./Field";
 import { useNavigate } from "react-router-dom";
+import { getCsrfToken } from "./csrf.js";
 
 export default function Registration() {
     // stores all info into form
@@ -70,6 +71,8 @@ export default function Registration() {
             }
 
         try {
+            // token 
+            const csrfToken = await getCsrfToken();
             // send registration info to backend using POST
             const response = await fetch(
                 "http://localhost:8080/user/users",
@@ -77,6 +80,7 @@ export default function Registration() {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
                     },
                     credentials: "include", // cookie
                     body: JSON.stringify({

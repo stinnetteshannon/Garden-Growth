@@ -7,7 +7,7 @@
 // completed goals button and history for when tracking is enabled
 
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { getCsrfToken } from "./csrf.js";
 import "./goals.css";
 
 function Goals() {
@@ -91,21 +91,26 @@ function Goals() {
         };
         // create or edit request
         try {
+            // Get CSRF token
+            const csrfToken = await getCsrfToken();
+
             const url = editingId
                 ? `http://localhost:8080/goals/${editingId}`
                 : "http://localhost:8080/goals";
-// sends request to backend, PUT or POST depending if editing or creating
+
+            // Send request to backend
             const response = await fetch(url, {
                 method: editingId ? "PUT" : "POST",
-                credentials: "include", // cookies
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken
                 },
                 body: JSON.stringify(goalData),
             });
 
             const data = await response.json();
-// if request fails, error
+
             if (!response.ok) {
                 throw new Error(data.message || "Unable to save goal.");
             }
@@ -118,6 +123,7 @@ function Goals() {
 
             resetGoal();
             await loadGoals();
+
         } catch (err) {
             setError(err.message || "Unable to save goal.");
         }
@@ -155,15 +161,22 @@ function Goals() {
 
         // DELETE request from backend to delete goal
         try {
+            const csrfToken = await getCsrfToken();
+
             const response = await fetch(
                 `http://localhost:8080/goals/${goalId}`,
                 {
                     method: "DELETE",
                     credentials: "include",
+                    headers: {
+                        "X-CSRF-Token": csrfToken
+                    },
                 }
             );
+
             const data = await response.json();
-// if no success, error
+
+            // if no success, error
             if (!response.ok) {
                 throw new Error(data.message || "Unable to delete goal.");
             }
@@ -178,6 +191,7 @@ function Goals() {
 
             setMessage("Goal deleted successfully!");
             await loadGoals();
+
         } catch (err) {
             setError(err.message || "Unable to delete goal.");
         }
@@ -186,8 +200,11 @@ function Goals() {
     async function handleCompletedGoal(goal) {
         setError("");
         setMessage("");
-// PUT request to backend 
+    // PUT request to backend
         try {
+            // Get CSRF token
+            const csrfToken = await getCsrfToken();
+
             const response = await fetch(
                 `http://localhost:8080/goals/${goal.goal_id}`,
                 {
@@ -195,6 +212,7 @@ function Goals() {
                     credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
                     body: JSON.stringify({
                         goal_name: goal.goal_name,
@@ -208,6 +226,7 @@ function Goals() {
             );
 
             const data = await response.json();
+
             if (!response.ok) {
                 throw new Error(
                     data.message || "Unable to complete goal."
@@ -216,6 +235,7 @@ function Goals() {
 
             setMessage("Congratulations! Goal completed!");
             await loadGoals();
+
         } catch (err) {
             setError(err.message || "Unable to complete goal.");
         }
@@ -257,8 +277,11 @@ function Goals() {
         event.preventDefault();
         setError("");
         setMessage("");
-// sends POST request to backend
-        try {
+    // sends POST request to backend
+         try {
+            // Get CSRF token
+            const csrfToken = await getCsrfToken();
+
             const response = await fetch(
                 `http://localhost:8080/goals/${selectedGoal.goal_id}/updates`,
                 {
@@ -266,6 +289,7 @@ function Goals() {
                     credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken
                     },
                     body: JSON.stringify({
                         update_date: updateDate,
@@ -286,7 +310,7 @@ function Goals() {
 
             await handleViewHistory(selectedGoal);
         } catch (err) {
-            setError(err.message);
+            setError(err.message || "Unable to save update.");
         }
     }
     // cancel edit

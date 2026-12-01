@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getCsrfToken } from "./csrf.js";
 
 export default function Dashboard() {
     const navigate = useNavigate();
@@ -9,6 +10,9 @@ export default function Dashboard() {
     // logged in user's info
     const [user, setUser] = useState(null);
 
+    // for garden 
+    const [selectedGoal, setSelectedGoal] = useState(null);
+    const flowers =  ["🌸", "🌼", "🪻", "🌺", "🌷", "🌻"];
     // tracks loading
     const [loading, setLoading] = useState(true);
     const [goals, setGoals] = useState([]); 
@@ -67,11 +71,17 @@ export default function Dashboard() {
     // sends a POST request to backend to end session
     async function handleLogout() {
         try {
+
+            const csrfToken = await getCsrfToken();
+            
             await fetch(
                 "http://localhost:8080/user/logout",
                 {
                     method: "POST",
                     credentials: "include", // sends cookie
+                    headers: {
+                        "X-CSRF-Token": csrfToken
+                    }
                 }
             );
             // sends user back to welcome page 
@@ -138,28 +148,72 @@ return (
                 )}
 
                 <aside className="goals-sidebar">
-                    <h3>Completed Goals</h3>
+                    <h3>My Garden!</h3>
 
-                    {goals.length === 0 ? (
-                        <p>No completed goals yet...</p>
-                    ) : (
-                        goals.map((goal) => (
-                            <div className="sidebar-goal" key={goal.goal_id}>
-                                <h4>🌸
-                {goal.goal_name}</h4>
-                                <span className="goal-status">Completed!</span>
-                            </div>
-                        ))
-                    )}
+                     <div className="garden-grid">
+                        {goals.length === 0 ? (
+                            <p>No completed goals yet. Keep growing!</p>
+                        ) : (
+                            goals.map((goal) => {
+                                const flowerIndex =
+                                    Math.abs(Number(goal.goal_id) || 0) % flowers.length;
+
+                                return (
+                                    <button
+                                        type="button"
+                                        className="garden-flower"
+                                        key={goal.goal_id}
+                                        onClick={() => setSelectedGoal(goal)}
+                                        aria-label={`View goal: ${goal.title || goal.goal_name}`}
+                                    >
+                                        <span className="flower-emoji">
+                                            {flowers[flowerIndex]}
+                                        </span>
+
+                                        <span className="flower-label">
+                                            {goal.title || goal.goal_name}
+                                        </span>
+                                    </button>
+                                );
+                            })
+                        )}
+                    </div>
 
                     <button
                         type="button"
                         onClick={() => navigate("/goals")}
                     >
-                        Create/View More!
+                        View All Goals 📋
                     </button>
                 </aside>
+                    {selectedGoal && (
+                <div className="goal-popup">
+                    <div className="goal-popup-content">
 
+                        <button
+                            type="button"
+                            onClick={() => setSelectedGoal(null)}
+                        >
+                            ✖ Close
+                        </button>
+
+                        <h2>
+                            🌷 {selectedGoal.title || selectedGoal.goal_name}
+                        </h2>
+
+                        <p>
+                            {selectedGoal.description || "Keep growing toward your goal!"}
+                        </p>
+
+                        <p>Status: {selectedGoal.status}</p>
+
+                        {selectedGoal.target_date && (
+                            <p>Target Date: {selectedGoal.target_date}</p>
+                        )}
+
+                    </div>
+                </div>
+            )}
             </div>
         </div>
     </div>
