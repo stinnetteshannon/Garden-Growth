@@ -1,14 +1,16 @@
-// import .env file
-import 'dotenv/config'
-// for database
-import mysql from 'mysql2/promise'
 
-// connection to database
+import 'dotenv/config';
+import mysql from 'mysql2/promise';
+
 const connection = await mysql.createConnection({
-    host: process.env.DB_HOST, 
+    host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
-})
+    database: process.env.DB_NAME,
+    port: Number(process.env.DB_PORT),
+    ssl: {
+        rejectUnauthorized: false
+    }
+});
 
-export { connection }
+export { connection };

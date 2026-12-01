@@ -353,6 +353,7 @@ function Goals() {
         <section className = "goal-serch">
             <h2>Search Goals</h2>
             <input
+                id="searchGoal"
                 type="text"
                 placeholder="Search goals..."
                 value={searchGoal}

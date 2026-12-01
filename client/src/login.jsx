@@ -112,8 +112,9 @@ export default function Login() {
                 <div className="controls">
 
                     <p>
-                        <label>Email</label>
+                        <label htmlFor="email">Email</label>
                         <input
+                            id="email"
                             type="email"
                             value={userEmail}
                             onChange={(e) =>
@@ -126,8 +127,9 @@ export default function Login() {
                     </p>
 
                     <p>
-                        <label>Password</label>
+                        <label htmlFor="password">Password</label>
                         <input
+                            id="password"
                             type="password"
                             value={userPasswword}
                             onChange={(e) =>

@@ -133,6 +133,7 @@ export default function Registration() {
                 error={errors.firstName}
             >
                 <input
+                    id="firstName"
                     type="text"
                     placeholder="Enter your first name"
                     value={form.firstName}
@@ -150,6 +151,7 @@ export default function Registration() {
                 error={errors.lastName}
             >
                 <input
+                    id="lastName"
                     type="text"
                     placeholder="Enter your last name"
                     value={form.lastName}
@@ -167,6 +169,7 @@ export default function Registration() {
                 error={errors.email}
             >
                 <input
+                    id="email"
                     type="text"
                     placeholder="Enter your email"
                     value={form.email}
@@ -184,6 +187,7 @@ export default function Registration() {
                 error={errors.password}
             >
                 <input
+                    id="password"
                     type="password"
                     placeholder="Create your password"
                     value={form.password}
@@ -201,6 +205,7 @@ export default function Registration() {
                 error={errors.confirmPassword}
             >
                 <input
+                    id="confirmPassword"
                     type="password"
                     placeholder="Confirm your password"
                     value={form.confirmPassword}

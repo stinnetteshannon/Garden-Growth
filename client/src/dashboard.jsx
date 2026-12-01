@@ -105,7 +105,7 @@ return (
         <div className="dashboard-container">
 
             <div className="dashboard-header">
-                <h2>Welcome to The Garden</h2>
+                <h1>Welcome to The Garden</h1>
 
                 <div className="dashboard-buttons">
                     <button type="button" onClick={handleLogout}>
@@ -152,7 +152,7 @@ return (
 
                      <div className="garden-grid">
                         {goals.length === 0 ? (
-                            <p>No completed goals yet. Keep growing!</p>
+                            <p>No completed goals yet...</p>
                         ) : (
                             goals.map((goal) => {
                                 const flowerIndex =
@@ -183,7 +183,7 @@ return (
                         type="button"
                         onClick={() => navigate("/goals")}
                     >
-                        View All Goals 📋
+                        View All Goals
                     </button>
                 </aside>
                     {selectedGoal && (
@@ -202,7 +202,7 @@ return (
                         </h2>
 
                         <p>
-                            {selectedGoal.description || "Keep growing toward your goal!"}
+                            {selectedGoal.description || "no goal description..."}
                         </p>
 
                         <p>Status: {selectedGoal.status}</p>
