@@ -1,5 +1,5 @@
 import {Routes, Route} from "react-router-dom";
-import "./app.css";
+import "./App.css";
 import Welcome from "./welcome.jsx";
 import Registration from "./registration.jsx";
 import Login from "./login.jsx";

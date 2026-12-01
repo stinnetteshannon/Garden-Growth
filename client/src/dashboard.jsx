@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCsrfToken } from "./csrf.js";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export default function Dashboard() {
     const navigate = useNavigate();
@@ -24,7 +25,7 @@ export default function Dashboard() {
         async function fetchUser() {
             try {
                 const response = await fetch(
-                    "http://localhost:8080/user/userProfile",
+                    `${API_URL}/user/userProfile`,
                     {
                         method: "GET",
                         credentials: "include", // sends cookie
@@ -42,7 +43,7 @@ export default function Dashboard() {
                 setUser(data.data);
 
                 const goalsResponse = await fetch(
-                    "http://localhost:8080/goals", 
+                    `${API_URL}/goals`,
                     {
                         method: "GET", 
                         credentials: "include",
@@ -75,7 +76,7 @@ export default function Dashboard() {
             const csrfToken = await getCsrfToken();
             
             await fetch(
-                "http://localhost:8080/user/logout",
+                `${API_URL}/user/logout`,
                 {
                     method: "POST",
                     credentials: "include", // sends cookie

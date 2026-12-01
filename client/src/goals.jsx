@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { getCsrfToken } from "./csrf.js";
 import "./goals.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 function Goals() {
     const [goals, setGoals] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -37,7 +39,7 @@ function Goals() {
 
         try {
             // sends GET request to backend
-            const response = await fetch("http://localhost:8080/goals", {
+            const response = await fetch(`${API_URL}/goals`, {
                 credentials: "include", // cookies
             });
 
@@ -95,8 +97,8 @@ function Goals() {
             const csrfToken = await getCsrfToken();
 
             const url = editingId
-                ? `http://localhost:8080/goals/${editingId}`
-                : "http://localhost:8080/goals";
+                ? `${API_URL}/goals/${editingId}`
+                : `${API_URL}/goals`;
 
             // Send request to backend
             const response = await fetch(url, {
@@ -164,7 +166,7 @@ function Goals() {
             const csrfToken = await getCsrfToken();
 
             const response = await fetch(
-                `http://localhost:8080/goals/${goalId}`,
+                `${API_URL}/goals/${goalId}`,
                 {
                     method: "DELETE",
                     credentials: "include",
@@ -206,7 +208,7 @@ function Goals() {
             const csrfToken = await getCsrfToken();
 
             const response = await fetch(
-                `http://localhost:8080/goals/${goal.goal_id}`,
+                `${API_URL}/goals/${goal.goal_id}`,
                 {
                     method: "PUT",
                     credentials: "include",
@@ -251,7 +253,7 @@ function Goals() {
 // sends GET request to backend
         try {
             const response = await fetch(
-                `http://localhost:8080/goals/${goal.goal_id}/history`,
+                `${API_URL}/goals/${goal.goal_id}/history`,
                 {
                     credentials: "include",
                 }
@@ -283,7 +285,7 @@ function Goals() {
             const csrfToken = await getCsrfToken();
 
             const response = await fetch(
-                `http://localhost:8080/goals/${selectedGoal.goal_id}/updates`,
+                `${API_URL}/goals/${selectedGoal.goal_id}/updates`,
                 {
                     method: "POST",
                     credentials: "include",

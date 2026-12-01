@@ -4,6 +4,8 @@ import Field from "./Field";
 import { useNavigate } from "react-router-dom";
 import { getCsrfToken } from "./csrf.js";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 export default function Registration() {
     // stores all info into form
     const [form, setForm] = useState({
@@ -75,7 +77,7 @@ export default function Registration() {
             const csrfToken = await getCsrfToken();
             // send registration info to backend using POST
             const response = await fetch(
-                "http://localhost:8080/user/users",
+                `${API_URL}/user/users`,
                 {
                     method: "POST",
                     headers: {

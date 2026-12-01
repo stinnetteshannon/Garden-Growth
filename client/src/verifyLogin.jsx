@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./login.css";
 import { getCsrfToken } from "./csrf.js";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
 // two factor verification
 export default function VerifyLogin() {
     const [otp, setOtp] = useState("");
@@ -39,7 +41,7 @@ export default function VerifyLogin() {
 
             // Send verification code to backend
             const response = await fetch(
-                "http://localhost:8080/user/verify-2fa",
+                `${API_URL}/user/verify-2fa`,
                 {
                     method: "POST",
                     headers: {
@@ -86,7 +88,7 @@ export default function VerifyLogin() {
 
             // Request backend to generate OTP again
             const response = await fetch(
-                "http://localhost:8080/user/resend-2fa",
+                `${API_URL}/user/resend-2fa`,
                 {
                     method: "POST",
                     headers: {

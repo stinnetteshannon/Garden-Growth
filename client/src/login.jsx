@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import "./login.css";
 import { getCsrfToken } from "./csrf.js";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 export default function Login() {
     const [userEmail, setUserEmail] = useState("");
     const [userPasswword, setUserPassword] = useState("");
@@ -51,7 +53,7 @@ export default function Login() {
         const csrfToken = await getCsrfToken();
 
         const response = await fetch(
-            "http://localhost:8080/user/login",
+            `${API_URL}/user/login`,
             {
                 method: "POST",
                 headers: {

@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { getCsrfToken } from "./csrf.js";
 import "./login.css";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+
 //verifies email
 export default function VerifyEmail() {
     const [otp, setOtp] = useState("");
@@ -37,7 +39,7 @@ export default function VerifyEmail() {
 
             // request verification from backend using POST
             const response = await fetch(
-                "http://localhost:8080/user/verify-email",
+                `${API_URL}/user/verify-email`,
                 {
                     method: "POST",
                     headers: {
