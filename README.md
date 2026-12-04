@@ -21,7 +21,10 @@
    - express-session
    - cors
    - dotenv
-  
+   - csrf-sync
+   - react-google-recaptcha
+   - Render 
+    
 3. Installation, Database, and Environment Setup
    Cloned the repository through github desktop, cloning button, used the given issues repo
 
@@ -104,6 +107,8 @@ GET /goals/:id retrieves an individual goal
 PUT /goals/:id updates an existing goal, including its status 
 
 DELETE /goals/:id deletes an existing goal
+
+GET /csrf-token - retrieves a CSRF token for he user's session
 
 6. Known issues and references
 

@@ -4,12 +4,16 @@ import cors from "cors";
 import express from "express";
 import session from "express-session";
 import { csrfSync } from "csrf-sync";
+import path from "path";
+import { fileURLToPath } from "url";
 
 import user from "./routes/user.js";
 import goals from "./routes/goals.js";
 
 const app = express();
 const port = process.env.PORT || 8080;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -75,6 +79,19 @@ app.use(requestTime);
 // routes
 app.use("/user", user);
 app.use("/goals", goals);
+
+// serves React frontend in production
+if (isProduction) {
+    app.use(express.static(
+        path.join(__dirname, "../client/dist")
+    ));
+
+    app.get(/.*/, (req, res) => {
+        res.sendFile(
+            path.join(__dirname, "../client/dist/index.html")
+        );
+    });
+}
 
 // server starts
 app.listen(port, () => {
